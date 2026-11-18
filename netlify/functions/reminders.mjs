@@ -58,14 +58,19 @@ export function dueReminders({ entries, events, todos, settings }, now) {
     }
   });
 
-  // Heutige To-dos
-  const open = (todos || []).filter((t) => t.date === today && !t.completed);
-  if (minute >= TODO_TIME && open.length) {
+  // To-dos (8 Uhr): heutige + alle offenen ohne Datum – jeden Tag, bis sie erledigt sind
+  const openToday = (todos || []).filter((t) => t.date === today && !t.completed);
+  const undated = (todos || []).filter((t) => !t.date && !t.completed);
+  if (minute >= TODO_TIME && (openToday.length || undated.length)) {
+    const parts = [];
+    if (openToday.length) parts.push(openToday.length === 1 ? "1 heute" : `${openToday.length} heute`);
+    if (undated.length) parts.push(`${undated.length} ohne Datum`);
+    const lines = [...openToday, ...undated].map((t) => `• ${t.title}`);
     out.push({
       key: `todos:${today}`,
-      title: open.length === 1 ? "Heute 1 To-do" : `Heute ${open.length} To-dos`,
-      body: open.slice(0, 5).map((t) => `• ${t.title}`).join("\n") + (open.length > 5 ? `\n… und ${open.length - 5} weitere` : ""),
-      url: `/#/tag/${today}`,
+      title: `To-dos: ${parts.join(" · ")}`,
+      body: lines.slice(0, 8).join("\n") + (lines.length > 8 ? `\n… und ${lines.length - 8} weitere` : ""),
+      url: undated.length && !openToday.length ? "/#/todos" : `/#/tag/${today}`,
       tag: "todos"
     });
   }

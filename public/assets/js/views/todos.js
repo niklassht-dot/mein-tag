@@ -18,7 +18,7 @@
       body: `
         <label class="field"><span>Aufgabe</span><input class="input" name="title" value="${esc(todo.title || "")}" autofocus required></label>
         <div class="field-row">
-          <label class="field"><span>Datum</span><input class="input" type="date" name="date" value="${esc(todo.date ?? today())}"></label>
+          <label class="field"><span>Datum <em class="muted small">(optional)</em></span><input class="input" type="date" name="date" value="${esc(todo.date ?? "")}"></label>
           <label class="field"><span>Tag</span>
             <select class="select" name="tagId">
               <option value="">Ohne Tag</option>
@@ -26,14 +26,32 @@
             </select>
           </label>
         </div>
+        <div class="chip-row" style="margin-top:-4px">
+          <button type="button" class="chip" data-quick-date="${today()}">Heute</button>
+          <button type="button" class="chip" data-quick-date="${LifeModel.addDays(today(), 1)}">Morgen</button>
+          <button type="button" class="chip" data-quick-date="">Ohne Datum</button>
+        </div>
+        <p class="muted small" data-date-hint style="margin:-2px 0 0"></p>
         <button type="button" class="btn btn--ghost btn--sm" data-manage-tags style="align-self:flex-start">Tags verwalten</button>
         ${isNew ? "" : `<label class="check"><input type="checkbox" name="completed" ${todo.completed ? "checked" : ""}> Erledigt</label>`}`,
       onMount(el, close) {
         el.querySelector("[data-manage-tags]").addEventListener("click", () => { close(); App.openTagManager(() => App.openTodoSheet(todo)); });
+        const dateInput = el.querySelector('[name="date"]');
+        const hint = el.querySelector("[data-date-hint]");
+        const sync = () => {
+          hint.textContent = dateInput.value
+            ? "Erinnerung am Morgen dieses Tages."
+            : "Ohne Datum: steht jeden Morgen um 8 Uhr in der Push-Erinnerung, bis es erledigt ist.";
+          el.querySelectorAll("[data-quick-date]").forEach((c) => c.classList.toggle("is-active", c.dataset.quickDate === dateInput.value));
+        };
+        el.querySelectorAll("[data-quick-date]").forEach((c) => c.addEventListener("click", () => { dateInput.value = c.dataset.quickDate; sync(); }));
+        dateInput.addEventListener("input", sync);
+        dateInput.addEventListener("change", sync);
+        sync();
       },
       async onSubmit(data) {
         if (!data.title) { App.toast("Bitte eine Aufgabe eingeben.", true); return false; }
-        await store.upsert("todos", { ...todo, title: data.title, date: data.date, tagId: data.tagId, completed: isNew ? false : data.completed });
+        await store.upsert("todos", { ...todo, title: data.title, date: data.date || "", tagId: data.tagId, completed: isNew ? false : data.completed });
       },
       onDelete: isNew ? null : () => store.remove("todos", todo.id)
     });
@@ -135,7 +153,16 @@
             <ul class="list">${g.items.sort(byDate).map(App.todoRowHTML).join("")}</ul>
           </section>`).join("") || `<div class="card"><p class="empty">Keine To-dos.</p></div>`;
       } else {
-        body = `<section class="card"><ul class="list">${list.sort(byDate).map(App.todoRowHTML).join("") || `<li class="empty">Keine To-dos.</li>`}</ul></section>`;
+        const dated = list.filter((t) => t.date).sort(byDate);
+        const undated = list.filter((t) => !t.date).sort(byDate);
+        const block = (title, items, hint) => items.length ? `
+          <section class="card" style="margin-bottom:14px">
+            <div class="card-head"><div class="card-title">${title}</div><span class="muted small">${items.length}</span></div>
+            ${hint ? `<p class="muted small" style="margin:-4px 0 8px">${hint}</p>` : ""}
+            <ul class="list">${items.map(App.todoRowHTML).join("")}</ul>
+          </section>` : "";
+        body = (block("Mit Datum", dated) + block("Ohne Datum", undated, ui.filter !== "done" ? "Kommt jeden Morgen um 8 Uhr per Push, bis es erledigt ist." : ""))
+          || `<div class="card"><p class="empty">Keine To-dos.</p></div>`;
       }
 
       return `
