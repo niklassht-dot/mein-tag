@@ -84,7 +84,7 @@ Danach werden Werte aus jedem Strava-Link übernommen. „Neue Läufe holen“ i
 
 - **21:15 Uhr:** Tagesabschluss (nur, wenn er noch offen ist)
 - **30 Minuten vorher:** Termine und geplante Trainings mit Uhrzeit (pro Termin abschaltbar)
-- **8:00 Uhr:** die heutigen offenen To-dos
+- **To-dos:** Sammel-Erinnerung (Standard 8:00, unter To-dos → 🔔 Uhrzeit, Wochenende und An/Aus einstellbar) mit den heutigen To-dos und allen ohne Datum. Für einzelne To-dos lässt sich eine eigene Uhrzeit wählen (ohne Datum: täglich) oder die Erinnerung ausschalten.
 - **Sonntag ab 19 Uhr:** „Dein Wochenfeedback ist da“ (mit Claude-Schlüssel)
 
 Lead-Follow-ups meldet weiterhin die Lead-Liste selbst.

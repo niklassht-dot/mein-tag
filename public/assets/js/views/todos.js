@@ -1,12 +1,45 @@
 /* ==========================================================
    To-dos mit selbst erstellten Tags (Name + Farbe)
-   Todo { id, title, date, completed, tagId }
+   Todo { id, title, date, completed, tagId, remind: 'digest'|'time'|'off', remindTime }
    Tag  { id, name, color }
    ========================================================== */
 
 (function () {
   "use strict";
   const { esc, store, sheet, route, actions, today, relDay } = App;
+
+  /* ---------- Erinnerungs-Einstellungen ---------- */
+  const profile = () => store.get("settings", "profile") || {};
+  const digestTime = () => profile().todoDigestTime || "08:00";
+  const digestOn = () => profile().todoDigestOn !== false;
+  App.todoDigestTime = digestTime;
+
+  /** Kurzbeschreibung, wann für dieses To-do eine Push-Nachricht kommt. */
+  function remindText(mode, time, date) {
+    if (mode === "off") return "Keine Push-Benachrichtigung für dieses To-do.";
+    if (mode === "time") {
+      if (!time) return "Bitte eine Uhrzeit wählen.";
+      return date ? `Eigene Push-Nachricht am ${relDay(date)} um ${time} Uhr.` : `Eigene Push-Nachricht jeden Tag um ${time} Uhr, bis es erledigt ist.`;
+    }
+    if (!digestOn()) return "Sammel-Erinnerung ist ausgeschaltet (unter To-dos → Erinnerungen).";
+    return date ? `In der Sammel-Erinnerung am ${relDay(date)} um ${digestTime()} Uhr.` : `Jeden Morgen um ${digestTime()} Uhr in der Sammel-Erinnerung, bis es erledigt ist.`;
+  }
+
+  App.openTodoReminderSettings = function () {
+    const p = profile();
+    sheet({
+      title: "To-do-Erinnerungen",
+      body: `
+        <p class="muted small" style="margin:0">Die Sammel-Erinnerung schickt einmal am Tag alle offenen To-dos für heute und alle ohne Datum. Für einzelne To-dos kannst du im To-do eine eigene Uhrzeit wählen oder die Push-Nachricht ausschalten.</p>
+        <label class="check"><input type="checkbox" name="on" ${digestOn() ? "checked" : ""}> Sammel-Erinnerung</label>
+        <label class="field"><span>Uhrzeit</span><input class="input" type="time" name="time" step="300" value="${esc(digestTime())}"></label>
+        <label class="check"><input type="checkbox" name="weekend" ${p.todoDigestWeekend === false ? "" : "checked"}> Auch am Wochenende</label>`,
+      async onSubmit(d) {
+        await store.upsert("settings", { ...profile(), id: "profile", todoDigestOn: Boolean(d.on), todoDigestTime: d.time || "08:00", todoDigestWeekend: Boolean(d.weekend) });
+        App.toast(d.on ? `Sammel-Erinnerung um ${d.time || "08:00"} Uhr` : "Sammel-Erinnerung aus");
+      }
+    });
+  };
 
   /* ---------- To-do anlegen / bearbeiten ---------- */
 
@@ -31,6 +64,16 @@
           <button type="button" class="chip" data-quick-date="${LifeModel.addDays(today(), 1)}">Morgen</button>
           <button type="button" class="chip" data-quick-date="">Ohne Datum</button>
         </div>
+        <div class="field-row" style="grid-template-columns:minmax(0,1fr) 120px;align-items:end">
+          <label class="field"><span>Push-Erinnerung</span>
+            <select class="select" name="remind">
+              <option value="digest" ${!todo.remind || todo.remind === "digest" ? "selected" : ""}>Sammel-Erinnerung</option>
+              <option value="time" ${todo.remind === "time" ? "selected" : ""}>Eigene Uhrzeit</option>
+              <option value="off" ${todo.remind === "off" ? "selected" : ""}>Keine</option>
+            </select>
+          </label>
+          <label class="field" data-remind-time-wrap><span>Uhrzeit</span><input class="input" type="time" name="remindTime" step="300" value="${esc(todo.remindTime || "")}"></label>
+        </div>
         <p class="muted small" data-date-hint style="margin:-2px 0 0"></p>
         <button type="button" class="btn btn--ghost btn--sm" data-manage-tags style="align-self:flex-start">Tags verwalten</button>
         ${isNew ? "" : `<label class="check"><input type="checkbox" name="completed" ${todo.completed ? "checked" : ""}> Erledigt</label>`}`,
@@ -38,20 +81,26 @@
         el.querySelector("[data-manage-tags]").addEventListener("click", () => { close(); App.openTagManager(() => App.openTodoSheet(todo)); });
         const dateInput = el.querySelector('[name="date"]');
         const hint = el.querySelector("[data-date-hint]");
+        const remindSel = el.querySelector('[name="remind"]');
+        const timeInput = el.querySelector('[name="remindTime"]');
+        const timeWrap = el.querySelector("[data-remind-time-wrap]");
         const sync = () => {
-          hint.textContent = dateInput.value
-            ? "Erinnerung am Morgen dieses Tages."
-            : "Ohne Datum: steht jeden Morgen um 8 Uhr in der Push-Erinnerung, bis es erledigt ist.";
+          timeWrap.style.visibility = remindSel.value === "time" ? "visible" : "hidden";
+          if (remindSel.value === "time" && !timeInput.value) timeInput.value = "09:00";
+          hint.textContent = remindText(remindSel.value, timeInput.value, dateInput.value);
           el.querySelectorAll("[data-quick-date]").forEach((c) => c.classList.toggle("is-active", c.dataset.quickDate === dateInput.value));
         };
         el.querySelectorAll("[data-quick-date]").forEach((c) => c.addEventListener("click", () => { dateInput.value = c.dataset.quickDate; sync(); }));
         dateInput.addEventListener("input", sync);
+        remindSel.addEventListener("change", sync);
+        timeInput.addEventListener("input", sync);
         dateInput.addEventListener("change", sync);
         sync();
       },
       async onSubmit(data) {
         if (!data.title) { App.toast("Bitte eine Aufgabe eingeben.", true); return false; }
-        await store.upsert("todos", { ...todo, title: data.title, date: data.date || "", tagId: data.tagId, completed: isNew ? false : data.completed });
+        if (data.remind === "time" && !data.remindTime) { App.toast("Bitte eine Uhrzeit für die Erinnerung wählen.", true); return false; }
+        await store.upsert("todos", { ...todo, title: data.title, date: data.date || "", tagId: data.tagId, remind: data.remind || "digest", remindTime: data.remind === "time" ? data.remindTime : "", completed: isNew ? false : data.completed });
       },
       onDelete: isNew ? null : () => store.remove("todos", todo.id)
     });
@@ -116,6 +165,8 @@
         <div class="row-title">${esc(t.title)}</div>
         ${tag ? `<div class="row-sub"><span class="tag-dot" style="background:${esc(tag.color)};display:inline-block;vertical-align:-1px"></span> ${esc(tag.name)}</div>` : ""}
       </div>
+      ${!t.completed && t.remind === "time" && t.remindTime ? `<span class="pill" title="Eigene Push-Erinnerung">🔔 ${esc(t.remindTime)}</span>` : ""}
+      ${!t.completed && t.remind === "off" ? `<span class="pill" title="Keine Push-Erinnerung">🔕</span>` : ""}
       ${t.date ? `<span class="pill ${overdue ? "pill--bad" : ""}">${esc(relDay(t.date))}</span>` : ""}
     </li>`;
   };
@@ -161,7 +212,7 @@
             ${hint ? `<p class="muted small" style="margin:-4px 0 8px">${hint}</p>` : ""}
             <ul class="list">${items.map(App.todoRowHTML).join("")}</ul>
           </section>` : "";
-        body = (block("Mit Datum", dated) + block("Ohne Datum", undated, ui.filter !== "done" ? "Kommt jeden Morgen um 8 Uhr per Push, bis es erledigt ist." : ""))
+        body = (block("Mit Datum", dated) + block("Ohne Datum", undated, ui.filter !== "done" && digestOn() ? `Kommt jeden Tag um ${digestTime()} Uhr in der Sammel-Erinnerung, bis es erledigt ist.` : ""))
           || `<div class="card"><p class="empty">Keine To-dos.</p></div>`;
       }
 
@@ -169,6 +220,7 @@
         <header class="page-head">
           <div><p class="eyebrow">To-dos</p><h1 class="page-title">Aufgaben</h1></div>
           <div class="chip-row">
+            <button class="btn btn--soft btn--sm" data-reminders aria-label="Erinnerungen einstellen">🔔</button>
             <button class="btn btn--soft btn--sm" data-tags>Tags</button>
             <button class="btn btn--primary btn--sm" data-add>+ To-do</button>
           </div>
@@ -187,6 +239,7 @@
     mount(root) {
       root.querySelector("[data-add]").onclick = () => App.openTodoSheet();
       root.querySelector("[data-tags]").onclick = () => App.openTagManager();
+      root.querySelector("[data-reminders]").onclick = () => App.openTodoReminderSettings();
       root.querySelectorAll("[data-filter]").forEach((b) => b.onclick = () => { ui.filter = b.dataset.filter; App.render(); });
       root.querySelectorAll("[data-sort]").forEach((b) => b.onclick = () => { ui.sort = b.dataset.sort; App.render(); });
       root.querySelectorAll("[data-tag]").forEach((b) => b.onclick = () => { ui.tag = b.dataset.tag; App.render(); });

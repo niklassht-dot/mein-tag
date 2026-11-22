@@ -58,10 +58,20 @@ export function dueReminders({ entries, events, todos, settings }, now) {
     }
   });
 
-  // To-dos (8 Uhr): heutige + alle offenen ohne Datum – jeden Tag, bis sie erledigt sind
-  const openToday = (todos || []).filter((t) => t.date === today && !t.completed);
-  const undated = (todos || []).filter((t) => !t.date && !t.completed);
-  if (minute >= TODO_TIME && (openToday.length || undated.length)) {
+  // To-dos – einstellbar:
+  //  • Sammel-Erinnerung (Standard 08:00, im To-do-Bereich änderbar): heutige + alle ohne Datum
+  //  • To-dos mit eigener Uhrzeit: einzeln (mit Datum an dem Tag, ohne Datum täglich)
+  //  • To-dos mit „Keine“: nie
+  const profile = (settings || []).find((s) => s.id === "profile") || {};
+  const digestAt = minutesOf(profile.todoDigestTime) ?? TODO_TIME;
+  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
+  const digestToday = profile.todoDigestOn !== false && (profile.todoDigestWeekend !== false || (weekday !== 0 && weekday !== 6));
+  const pending = (todos || []).filter((t) => !t.completed && (t.date === today || !t.date));
+
+  const inDigest = pending.filter((t) => !t.remind || t.remind === "digest");
+  const openToday = inDigest.filter((t) => t.date === today);
+  const undated = inDigest.filter((t) => !t.date);
+  if (digestToday && minute >= digestAt && inDigest.length) {
     const parts = [];
     if (openToday.length) parts.push(openToday.length === 1 ? "1 heute" : `${openToday.length} heute`);
     if (undated.length) parts.push(`${undated.length} ohne Datum`);
@@ -74,6 +84,18 @@ export function dueReminders({ entries, events, todos, settings }, now) {
       tag: "todos"
     });
   }
+
+  pending.filter((t) => t.remind === "time").forEach((t) => {
+    const at = minutesOf(t.remindTime);
+    if (at === null || minute < at) return;
+    out.push({
+      key: `todo:${t.id}:${today}:${t.remindTime}`,
+      title: `To-do: ${t.title}`,
+      body: t.date ? "Heute fällig. Antippen zum Abhaken." : "Noch offen. Antippen zum Abhaken.",
+      url: "/#/todos",
+      tag: `todo-${t.id}`
+    });
+  });
   return out;
 }
 
