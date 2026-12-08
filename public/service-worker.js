@@ -2,7 +2,7 @@
    - App-Hülle offline verfügbar (Netzwerk zuerst, Cache als Rückfall)
    - Push-Benachrichtigungen anzeigen, Klick öffnet den passenden Bereich */
 
-const CACHE = "meintag-shell-v13";
+const CACHE = "meintag-shell-v14";
 const SHELL = [
   "/", "/index.html", "/assets/css/app.css", "/manifest.webmanifest",
   "/assets/js/lead-schedule.js", "/assets/js/model.js", "/assets/js/core.js",
@@ -44,21 +44,11 @@ self.addEventListener("push", (event) => {
   event.waitUntil(self.registration.showNotification(data.title || "Mein Tag", {
     body: data.body || "",
     tag: data.tag || undefined,
-    renotify: Boolean(data.tag) && !data.silent,
-    silent: Boolean(data.silent),
-    requireInteraction: Boolean(data.sticky),
-    timestamp: Date.now(),
+    renotify: Boolean(data.tag),
     icon: "/assets/img/icon-192.png",
     badge: "/assets/img/badge-96.png",
     data: { url: data.url || "/" }
   }));
-});
-
-// Training beendet → Live-Hinweis vom Sperrbildschirm entfernen
-self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "close-notifications") {
-    event.waitUntil(self.registration.getNotifications({ tag: event.data.tag }).then((list) => list.forEach((n) => n.close())).catch(() => {}));
-  }
 });
 
 self.addEventListener("notificationclick", (event) => {

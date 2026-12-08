@@ -4,8 +4,6 @@
      POST /api/push/subscribe     { subscription, device }
      POST /api/push/unsubscribe   { endpoint }
      POST /api/push/test          { endpoint }
-     POST /api/push/live          { endpoint, title, body, url }  Live-Hinweis
-                                  fürs laufende Training (nur an dieses Gerät)
    ========================================================== */
 
 import { json, requirePin, readBody } from "../shared/core.mjs";
@@ -41,21 +39,6 @@ export default async (req) => {
         tag: "test"
       }, typeof body.endpoint === "string" ? body.endpoint : null));
     }
-    if (action === "live" && req.method === "POST") {
-      // Laufendes Training: Hinweis auf Sperrbildschirm, sobald die App verlassen wird.
-      const body = (await readBody(req)) || {};
-      if (typeof body.endpoint !== "string") return json(400, { error: "endpoint_required" });
-      const clean = (v, n) => String(v ?? "").slice(0, n);
-      const url = /^\/#\/training\/session\/[\w-]+$/.test(String(body.url || "")) ? body.url : "/#/training";
-      return json(200, await sendToSubscriptions({
-        title: clean(body.title, 120) || "Training läuft",
-        body: clean(body.body, 300),
-        url,
-        tag: "workout-live",
-        silent: Boolean(body.silent),
-        sticky: true
-      }, body.endpoint));
-    }
     return json(405, { error: "method_not_allowed" });
   } catch (err) {
     console.error("[push]", err);
@@ -63,4 +46,4 @@ export default async (req) => {
   }
 };
 
-export const config = { path: ["/api/push/key", "/api/push/subscribe", "/api/push/unsubscribe", "/api/push/test", "/api/push/live"] };
+export const config = { path: ["/api/push/key", "/api/push/subscribe", "/api/push/unsubscribe", "/api/push/test"] };
