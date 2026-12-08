@@ -429,6 +429,49 @@
     ["run", "+ Lauf"], ["weight", "+ Gewicht"], ["photo", "+ Foto"], ["sleep", "+ Schlaf"], ["idea", "+ Idee"], ["closing", "Tagesabschluss"]
   ];
 
+  /* ---------- Training auf dem Sperrbildschirm ----------
+     Echte Live-Aktivitäten (Dynamic Island/Sperrbildschirm-Widget) gibt es
+     nur für native iOS-Apps. Als Ersatz: Verlässt man die App während eines
+     Trainings, schickt der Server sofort eine Push-Nachricht an genau dieses
+     Gerät („Pause seit 14:22 · Gesamt seit 13:55“). iOS zeigt dazu die
+     vergangene Zeit an; Antippen öffnet die laufende Session. */
+  const hhmm = (iso) => new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  let liveSentAt = 0;
+  let liveKey = "";
+  function sendWorkoutLive() {
+    const active = store.all("sessions").find((s) => s.active);
+    if (!active || !push.sub || localStorage.getItem("meintag-live-off") === "1") return;
+    const ex = (active.exercises || []).filter((e) => (e.sets || []).length);
+    const last = ex[ex.length - 1];
+    const lastSet = last ? last.sets[last.sets.length - 1] : null;
+    const key = `${active.id}:${active.lastSetAt || ""}`;
+    if (key === liveKey && Date.now() - liveSentAt < 10 * 60 * 1000) return; // nichts Neues
+    liveKey = key; liveSentAt = Date.now();
+    const parts = [];
+    if (active.lastSetAt) parts.push(`Pause seit ${hhmm(active.lastSetAt)}`);
+    if (active.startedAt) parts.push(`Gesamt seit ${hhmm(active.startedAt)} (${Math.max(1, Math.round((Date.now() - new Date(active.startedAt)) / 60000))} Min)`);
+    const lastLine = last && lastSet ? `Zuletzt: ${last.name} ${lastSet.weight ? `${lastSet.weight} kg × ` : ""}${lastSet.reps || "?"} · Satz ${last.sets.length}` : "";
+    const payload = {
+      endpoint: push.sub.endpoint,
+      title: `🏋️ ${active.name || "Training"} läuft`,
+      body: [parts.join(" · "), lastLine, "Antippen → zurück zur Session"].filter(Boolean).join("\n"),
+      url: `/#/training/session/${active.id}`,
+      silent: true
+    };
+    try {
+      fetch("/api/push/live", { method: "POST", keepalive: true, headers: { "content-type": "application/json", "x-pin": getPin() }, body: JSON.stringify(payload) }).catch(() => {});
+    } catch (e) { /* egal */ }
+  }
+  function closeWorkoutLive() {
+    liveKey = ""; liveSentAt = 0;
+    try { navigator.serviceWorker && navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({ type: "close-notifications", tag: "workout-live" }); } catch (e) { /* egal */ }
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") sendWorkoutLive();
+    else if (!store.all("sessions").some((s) => s.active)) closeWorkoutLive();
+  });
+  window.addEventListener("pagehide", sendWorkoutLive);
+
   /** Wichtigster Kontext für die Island. */
   function islandState() {
     const t = today();
@@ -821,6 +864,7 @@
   }
 
   window.App = {
+    closeWorkoutLive,
     $, $$, esc, uid, today, nowMinutes, fmtLong, fmtShort, fmtDate, relDay, minutesOf, fmtMinutes, formData,
     WEEKDAYS, WD_SHORT, MONTHS, TYPE_LABEL,
     api, store, sync, toast, sheet, confirm: confirmDialog, bindSliders,

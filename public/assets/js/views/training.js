@@ -532,6 +532,7 @@
         s.exercises = s.exercises.filter((ex) => ex.name && ex.sets.length);
         const secs = Math.max(60, Math.round((Date.now() - new Date(s.startedAt || Date.now())) / 1000));
         const rests = s.exercises.flatMap((ex) => ex.sets.map((x) => x.restBefore)).filter(Boolean);
+        if (App.closeWorkoutLive) App.closeWorkoutLive();
         await save({ active: false, durationMin: Math.round(secs / 60), durationSec: secs, lastSetAt: "", avgRestSec: rests.length ? Math.round(rests.reduce((a, b) => a + b, 0) / rests.length) : null });
         App.toast("Training gespeichert 💪");
         App.go("#/training");
