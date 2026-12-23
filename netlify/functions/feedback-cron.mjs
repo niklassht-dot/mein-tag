@@ -5,13 +5,13 @@
    ========================================================== */
 
 import "../../public/assets/js/model.js";
-import { readCollection } from "../shared/core.mjs";
+import { readCollection, allUsers, runAs } from "../shared/core.mjs";
 import { generateFeedback, feedbackEnabled } from "../shared/feedback-core.mjs";
 import { sendToSubscriptions } from "../shared/push-core.mjs";
 
 const Model = globalThis.LifeModel;
 
-export default async () => {
+async function runForUser() {
   try {
     const now = Model.nowInGermany();
     const weekday = new Date(`${now.date}T12:00:00Z`).getUTCDay();
@@ -31,6 +31,10 @@ export default async () => {
   } catch (err) {
     console.error("[feedback-cron]", err.message);
   }
+}
+
+export default async () => {
+  for (const user of await allUsers()) await runAs(user, runForUser);
 };
 
 export const config = { schedule: "0 * * * 0" };

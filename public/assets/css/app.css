@@ -774,3 +774,12 @@ body.is-locked .app-ui { display: none !important; }
 @media (prefers-color-scheme: dark) { .tabbar { --tab-cut: #2a2a2d; } }
 body.is-locked .tabbar { display: none; }
 @media (min-width: 1000px) { .tabbar { bottom: 22px; } }
+
+/* Login mit Benutzername */
+.lock-userfield { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.user-input { text-align: center; font-size: 18px; height: 52px; }
+.lock .check--small { margin-top: 0; font-size: 13px; }
+.lock-user { display: flex; align-items: center; justify-content: center; gap: 10px; margin: -10px 0 14px; color: var(--muted); font-size: 14px; }
+.lock-user b { color: var(--text); }
+.link-btn { border: 0; background: none; padding: 0; font: inherit; color: var(--accent, #c8a96a); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.pin-input::placeholder { letter-spacing: normal; font-size: 18px; }

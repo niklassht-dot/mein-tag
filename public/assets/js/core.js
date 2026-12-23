@@ -92,6 +92,24 @@
      ========================================================= */
 
   const PIN_KEY = "meintag_pin";
+  const USER_KEY = "meintag_user";
+
+  /* Benutzer: leer = Besitzer (bestehende Geräte bleiben angemeldet) */
+  function getUser() {
+    try { return sessionStorage.getItem(USER_KEY) || localStorage.getItem(USER_KEY) || ""; } catch (e) { return ""; }
+  }
+  function savedUser() {
+    try { return localStorage.getItem(USER_KEY) || ""; } catch (e) { return ""; }
+  }
+  function setUser(name, remember) {
+    try {
+      const n = String(name || "").trim().toLowerCase();
+      if (!n) { sessionStorage.removeItem(USER_KEY); if (remember === false) localStorage.removeItem(USER_KEY); return; }
+      sessionStorage.setItem(USER_KEY, n);
+      if (remember) localStorage.setItem(USER_KEY, n); else if (remember === false) localStorage.removeItem(USER_KEY);
+    } catch (e) { /* ignorieren */ }
+  }
+  const authHeaders = () => ({ "x-pin": getPin(), "x-user": getUser() });
 
   function getPin() {
     try { return sessionStorage.getItem(PIN_KEY) || localStorage.getItem(PIN_KEY) || ""; } catch (e) { return ""; }
@@ -113,7 +131,7 @@
     try {
       res = await fetch("/api" + path, {
         method,
-        headers: { "content-type": "application/json", "x-pin": getPin() },
+        headers: { "content-type": "application/json", ...authHeaders() },
         body: body === undefined ? undefined : JSON.stringify(body),
         cache: "no-store"
       });
@@ -485,8 +503,55 @@
       <div class="island-actions">
         <button type="button" data-device="push">${push.sub && window.Notification && Notification.permission === "granted" ? "🔔 Push ist an" : "🔔 Push aktivieren"}</button>
         <button type="button" data-device="pause">${pauseLabel()}</button>
-        <button type="button" data-device="lock">Sperren</button>
+        ${me.owner ? `<button type="button" data-device="users">👥 Zugänge</button>` : ""}
+        <button type="button" data-device="lock">Sperren${me.user && !me.owner ? ` (${esc(me.user)})` : ""}</button>
       </div>`;
+  }
+
+  /* ---------- Angemeldeter Benutzer & Zugänge (nur Besitzer) ---------- */
+  const me = { user: "", owner: false };
+  let rememberMe = false;
+  async function loadMe() {
+    try { Object.assign(me, await api("GET", "/me")); } catch (e) { return; }
+    // Leerer Benutzername (Besitzer): Namen trotzdem merken, wenn gewünscht
+    if (rememberMe && !getUser() && me.user) setUser(me.user, true);
+  }
+
+  async function openUsers() {
+    let data = { users: [] };
+    try { data = await api("GET", "/users"); } catch (e) { toast("Zugänge konnten nicht geladen werden.", true); return; }
+    const list = (data.users || []).map((u) => `
+      <li class="row" style="justify-content:space-between">
+        <span><b>${esc(u.name)}</b> <span class="muted small">seit ${esc(new Date(u.createdAt).toLocaleDateString("de-DE"))}</span></span>
+        <button type="button" class="btn btn--ghost btn--sm" data-remove-user="${esc(u.name)}">Entfernen</button>
+      </li>`).join("");
+    sheet({
+      title: "Zugänge",
+      body: `
+        <p class="muted small" style="margin:0">Jeder Zugang hat eigene, getrennte Daten (Tagebuch, Training, To-dos …). Lead-Follow-ups sieht nur dein Zugang.</p>
+        <ul class="list">${list || `<li class="empty">Noch keine weiteren Zugänge.</li>`}</ul>
+        <h4 style="margin:8px 0 0">Neuer Zugang</h4>
+        <label class="field"><span>Benutzername</span><input class="input" name="name" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="z. B. max" maxlength="24"></label>
+        <label class="field"><span>PIN (4–8 Ziffern)</span><input class="input" name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="8"></label>
+        <p class="muted small" style="margin:0">Gib ihm Benutzername, PIN und den Link zur App. Den PIN kannst du später ändern, indem du denselben Namen mit neuem PIN anlegst.</p>`,
+      submitLabel: "Zugang anlegen",
+      onMount(el, close) {
+        el.querySelectorAll("[data-remove-user]").forEach((b) => b.addEventListener("click", async () => {
+          if (!confirm(`Zugang „${b.dataset.removeUser}“ entfernen? Die Daten bleiben gespeichert, ein Login ist aber nicht mehr möglich.`)) return;
+          try { await api("POST", "/users", { op: "remove", name: b.dataset.removeUser }); toast("Zugang entfernt"); close(); openUsers(); }
+          catch (e) { toast("Entfernen fehlgeschlagen.", true); }
+        }));
+      },
+      async onSubmit(d) {
+        try {
+          const res = await api("POST", "/users", { op: "add", name: d.name, pin: d.pin });
+          toast(`Zugang „${res.name}“ angelegt`);
+        } catch (e) {
+          toast((e.data && e.data.message) || "Anlegen fehlgeschlagen.", true, 4000);
+          return false;
+        }
+      }
+    });
   }
 
   /* Tab-Leiste unten: aktiven Bereich markieren, „Mehr“ öffnet alle Bereiche */
@@ -553,6 +618,7 @@
         toggleIsland(false);
         if (dev.dataset.device === "lock") { setPin(""); lock(); }
         else if (dev.dataset.device === "pause") openPushPause();
+        else if (dev.dataset.device === "users") openUsers();
         else $("#pushBtn").click();
       }
     });
@@ -671,10 +737,22 @@
     document.body.classList.add("is-locked");
     $("#pinError").textContent = message;
     $("#pinInput").value = "";
-    $("#pinInput").focus();
+    showLockUser();
+    ($("#lockUserField").hidden ? $("#pinInput") : $("#userInput")).focus();
   }
 
-  async function unlock(pin, remember) {
+  /** Gemerkter Benutzer: nur „Angemeldet als …“ zeigen, sonst Eingabefeld. */
+  function showLockUser() {
+    const name = savedUser();
+    $("#lockUserSaved").hidden = !name;
+    $("#lockUserField").hidden = Boolean(name);
+    $("#lockUserName").textContent = name;
+    $("#lockSub").textContent = name ? "PIN eingeben" : "Benutzername und PIN eingeben";
+  }
+
+  async function unlock(pin, remember, user) {
+    if (user !== undefined) setUser(user.name, user.remember);
+    rememberMe = Boolean(user && user.remember);
     setPin(pin, remember);
     const btn = $("#pinSubmit");
     btn.disabled = true;
@@ -684,7 +762,7 @@
     } catch (err) {
       setPin("");
       const card = $("#lockForm");
-      $("#pinError").textContent = err.status === 401 ? "Falscher PIN" : "Server nicht erreichbar";
+      $("#pinError").textContent = err.status === 401 ? (getUser() ? "Benutzername oder PIN falsch" : "Falscher PIN") : "Server nicht erreichbar";
       $("#pinInput").value = "";
       card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
       return;
@@ -693,6 +771,7 @@
       btn.textContent = "Entsperren";
     }
     document.body.classList.remove("is-locked");
+    loadMe();
     if (!started) {
       started = true;
       store.subscribe(() => { render(false); updateIsland(); });
@@ -716,8 +795,19 @@
     $("#lockForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const pin = $("#pinInput").value.trim();
-      if (pin) unlock(pin, $("#rememberPin").checked);
+      if (!pin) return;
+      const user = $("#lockUserField").hidden
+        ? { name: savedUser(), remember: true }
+        : { name: $("#userInput").value, remember: $("#rememberUser").checked };
+      unlock(pin, $("#rememberPin").checked, user);
     });
+    $("#lockUserSwitch").addEventListener("click", () => {
+      setUser("", false);
+      showLockUser();
+      $("#userInput").value = "";
+      $("#userInput").focus();
+    });
+    $("#userInput").addEventListener("input", () => { $("#pinError").textContent = ""; });
     $("#pinInput").addEventListener("input", (e) => {
       e.target.value = e.target.value.replace(/\D/g, "");
       $("#pinError").textContent = "";
@@ -731,8 +821,9 @@
         }
       });
     }
+    showLockUser();
     const saved = getPin();
-    if (saved) unlock(saved, false); else $("#pinInput").focus();
+    if (saved) unlock(saved, false); else ($("#lockUserField").hidden ? $("#pinInput") : $("#userInput")).focus();
   }
 
   /* =========================================================
@@ -806,7 +897,7 @@
   const photoCache = new Map();
   async function photoUrl(id) {
     if (photoCache.has(id)) return photoCache.get(id);
-    const p = fetch(`/api/photo/${encodeURIComponent(id)}`, { headers: { "x-pin": getPin() } })
+    const p = fetch(`/api/photo/${encodeURIComponent(id)}`, { headers: authHeaders() })
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
       .then((b) => URL.createObjectURL(b))
       .catch((e) => { photoCache.delete(id); throw e; });

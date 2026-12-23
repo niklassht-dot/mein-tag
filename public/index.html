@@ -24,8 +24,16 @@
     <form class="lock-card" id="lockForm" autocomplete="off">
       <img class="lock-logo" src="/assets/img/icon-192.png" alt="">
       <h1 class="lock-title">Mein Tag</h1>
-      <p class="lock-sub">PIN eingeben</p>
-      <input class="input pin-input" id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="PIN" autocomplete="off">
+      <p class="lock-sub" id="lockSub">Benutzername und PIN eingeben</p>
+      <div class="lock-user" id="lockUserSaved" hidden>
+        <span>Angemeldet als <b id="lockUserName"></b></span>
+        <button type="button" class="link-btn" id="lockUserSwitch">Wechseln</button>
+      </div>
+      <div class="lock-userfield" id="lockUserField">
+        <input class="input user-input" id="userInput" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Benutzername" aria-label="Benutzername" maxlength="24">
+        <label class="check check--small"><input type="checkbox" id="rememberUser" checked> Benutzernamen in diesem Browser merken</label>
+      </div>
+      <input class="input pin-input" id="pinInput" placeholder="PIN" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="PIN" autocomplete="off">
       <p class="lock-error" id="pinError" role="alert"></p>
       <button class="btn btn--primary btn--block" type="submit" id="pinSubmit" style="margin-top:6px">Entsperren</button>
       <label class="check"><input type="checkbox" id="rememberPin" checked> Auf diesem Gerät angemeldet bleiben</label>

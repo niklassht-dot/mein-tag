@@ -9,7 +9,7 @@
    ========================================================== */
 
 import { randomBytes } from "node:crypto";
-import { systemStore } from "./core.mjs";
+import { systemStore, currentUser } from "./core.mjs";
 
 const TOKEN_KEY = "strava-token";
 const STATE_KEY = "strava-state";
@@ -41,7 +41,7 @@ export function callbackBase(req, origin) {
 }
 
 export async function startAuth(req, origin) {
-  const state = randomBytes(16).toString("hex");
+  const state = `${currentUser()}~${randomBytes(16).toString("hex")}`;
   const base = callbackBase(req, origin);
   await systemStore().setJSON(STATE_KEY, { state, at: Date.now(), base });
   const redirect = `${base}/api/strava/callback`;

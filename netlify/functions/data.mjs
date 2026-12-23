@@ -8,7 +8,7 @@
 
 import { randomUUID } from "node:crypto";
 import {
-  json, requirePin, readBody, COLLECTIONS, readAll, mutateCollection, systemStore
+  json, requirePin, readBody, COLLECTIONS, readAll, mutateCollection, systemStore, isOwner
 } from "../shared/core.mjs";
 
 const MAX_ITEM_BYTES = 4 * 1024 * 1024; // Zeichnungen können groß sein
@@ -43,6 +43,7 @@ async function seedRoutineOnce() {
 }
 
 async function seedOnce() {
+  if (!isOwner()) return; // Startdaten (Routine, Projekte) nur für den Besitzer
   await seedRoutineOnce();
   const s = systemStore();
   if (await s.get("seeded", { type: "json" })) return;

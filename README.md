@@ -57,8 +57,14 @@ Unter Netlify → *Site configuration → Environment variables*. Nach einer Än
 | `ANTHROPIC_API_KEY` | Automatisches Wochenfeedback mit Claude (Schlüssel von console.anthropic.com). Ohne Schlüssel gibt es den fertigen Auftrag zum Kopieren in claude.ai. |
 | `CLAUDE_MODEL` | Modell fürs Feedback, Standard `claude-sonnet-5-5` |
 | `LIFE_PIN` | Eigener PIN statt 2109 |
+| `LIFE_OWNER` | Dein Benutzername, Standard `niklas` |
 | `LEADS_PIN` | Nur nötig, wenn du den PIN der Lead-Liste änderst |
 | `STRAVA_CLIENT_ID` / `STRAVA_CLIENT_SECRET` | Strava-Verbindung (siehe unten) |
+
+## Weitere Zugänge
+
+Im Menü (Insel oben) → **👥 Zugänge** legst du weitere Benutzer mit Namen und PIN an. Jeder Zugang hat eigene, getrennte Daten (Tagebuch, Training, To-dos, Push usw.). Die Lead-Follow-ups sieht nur dein Zugang.
+Anmelden: Benutzername + PIN eingeben. Mit „Benutzernamen in diesem Browser merken“ muss der Name nur einmal eingegeben werden. Dein eigener Zugang funktioniert auch mit leerem Benutzernamen.
 
 ## Strava (einmalig, ca. 3 Minuten)
 

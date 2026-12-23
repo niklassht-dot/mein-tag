@@ -10,7 +10,7 @@
    ========================================================== */
 
 import "../../public/assets/js/lead-schedule.js";
-import { json, requirePin } from "../shared/core.mjs";
+import { json, requirePin, isOwner } from "../shared/core.mjs";
 
 const Schedule = globalThis.AufwindSchedule;
 
@@ -44,6 +44,7 @@ export async function loadFollowUps(today = Schedule.todayInGermany()) {
 export default async (req) => {
   const denied = await requirePin(req);
   if (denied) return denied;
+  if (!isOwner()) return json(200, { items: [], source: "keine" }); // Lead-Liste nur für den Besitzer
   try {
     return json(200, { items: await loadFollowUps(), source: "lead-liste" });
   } catch (err) {

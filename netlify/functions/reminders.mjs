@@ -7,7 +7,7 @@
    ========================================================== */
 
 import "../../public/assets/js/model.js";
-import { readCollection } from "../shared/core.mjs";
+import { readCollection, allUsers, runAs, scopedKey } from "../shared/core.mjs";
 import { pushStore, sendToSubscriptions, listSubscriptions } from "../shared/push-core.mjs";
 
 const Model = globalThis.LifeModel;
@@ -107,7 +107,7 @@ export async function runReminders(date = new Date()) {
   const reminders = dueReminders({ entries, events, todos, settings }, now);
 
   const store = pushStore();
-  const log = (await store.get(LOG_KEY, { type: "json" })) || {};
+  const log = (await store.get(scopedKey(LOG_KEY), { type: "json" })) || {};
   const sent = new Set(log.date === now.date ? log.sent || [] : []);
   let delivered = 0;
   for (const r of reminders) {
@@ -116,13 +116,16 @@ export async function runReminders(date = new Date()) {
     if (res.sent) delivered++;
     sent.add(r.key);
   }
-  await store.setJSON(LOG_KEY, { date: now.date, sent: [...sent] });
+  await store.setJSON(scopedKey(LOG_KEY), { date: now.date, sent: [...sent] });
   return { due: reminders.length, delivered };
 }
 
 export default async () => {
-  try { console.log("[reminders]", JSON.stringify(await runReminders())); }
-  catch (err) { console.error("[reminders]", err); }
+  // für jeden Benutzer getrennt (eigene Daten, eigene Geräte)
+  for (const user of await allUsers()) {
+    try { console.log("[reminders]", user, JSON.stringify(await runAs(user, () => runReminders()))); }
+    catch (err) { console.error("[reminders]", user, err); }
+  }
 };
 
 export const config = { schedule: "*/5 * * * *" };

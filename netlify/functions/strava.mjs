@@ -9,7 +9,7 @@
    ========================================================== */
 
 import { randomUUID } from "node:crypto";
-import { json, requirePin, readBody, readCollection, mutateCollection } from "../shared/core.mjs";
+import { json, requirePin, readBody, readCollection, mutateCollection, runAs, normalizeUser, validUserName } from "../shared/core.mjs";
 import {
   stravaConfigured, startAuth, finishAuth, disconnect, activityFromLink, recentRuns, connectionStatus, siteUrl
 } from "../shared/strava.mjs";
@@ -29,7 +29,10 @@ export default async (req) => {
     const base = `${u.protocol}//${u.host}`; // zurück zu genau der Adresse, an die Strava geschickt hat
     try {
       if (u.searchParams.get("error")) throw new Error("abgebrochen");
-      await finishAuth(u.searchParams.get("code"), u.searchParams.get("state"));
+      const state = u.searchParams.get("state") || "";
+      const user = normalizeUser(state.split("~")[0]);
+      if (!validUserName(user)) throw new Error("Ungültiger Benutzer");
+      await runAs(user, () => finishAuth(u.searchParams.get("code"), state));
       return Response.redirect(`${base}/#/laufen?strava=ok`, 302);
     } catch (err) {
       console.error("[strava callback]", err.message);

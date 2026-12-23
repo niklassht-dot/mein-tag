@@ -8,6 +8,7 @@
 import { getStore } from "@netlify/blobs";
 import webpush from "web-push";
 import { createHash, timingSafeEqual } from "node:crypto";
+import { scopedKey } from "./core.mjs";
 
 const PUSH_STORE = "mein-tag-push";
 const VAPID_KEY = "vapid";
@@ -47,7 +48,7 @@ export async function getVapidKeys() {
 const subId = (endpoint) => createHash("sha256").update(endpoint).digest("hex").slice(0, 32);
 
 export async function listSubscriptions() {
-  const data = await pushStore().get(SUBS_KEY, { type: "json" });
+  const data = await pushStore().get(scopedKey(SUBS_KEY), { type: "json" });
   return data && typeof data === "object" ? data : {};
 }
 
@@ -55,11 +56,11 @@ export async function listSubscriptions() {
 async function mutateSubscriptions(fn) {
   const s = pushStore();
   for (let i = 0; i < 10; i++) {
-    const entry = await s.getWithMetadata(SUBS_KEY, { type: "json" });
+    const entry = await s.getWithMetadata(scopedKey(SUBS_KEY), { type: "json" });
     const current = (entry && entry.data) || {};
     const next = fn({ ...current });
     const options = entry ? { onlyIfMatch: entry.etag } : { onlyIfNew: true };
-    const write = await s.setJSON(SUBS_KEY, next, options);
+    const write = await s.setJSON(scopedKey(SUBS_KEY), next, options);
     if (write.modified !== false) return next;
     await sleep(30 + Math.random() * 100);
   }

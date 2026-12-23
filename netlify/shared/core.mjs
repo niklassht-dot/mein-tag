@@ -4,7 +4,8 @@
    ========================================================== */
 
 import { getStore } from "@netlify/blobs";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual, randomBytes, scryptSync } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 /* PIN über Umgebungsvariable LIFE_PIN änderbar. */
 const DEFAULT_PIN = "2109";
@@ -49,9 +50,79 @@ export function pinIsValid(provided) {
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Prüft den PIN-Header; gibt bei Fehler eine Antwort zurück, sonst null. */
+/* =========================================================
+   Mehrere Benutzer
+   - Besitzer (LIFE_OWNER, Standard „niklas“): PIN = LIFE_PIN, Daten wie bisher
+   - weitere Benutzer: eigener PIN, eigene Daten unter „u:<name>:…“
+   Der aktuelle Benutzer gilt für die ganze Anfrage (AsyncLocalStorage).
+   ========================================================= */
+
+export const OWNER = String(process.env.LIFE_OWNER || "niklas").toLowerCase();
+const userContext = new AsyncLocalStorage();
+export const currentUser = () => userContext.getStore() || OWNER;
+export const isOwner = () => currentUser() === OWNER;
+/** Code für einen bestimmten Benutzer ausführen (z. B. in Zeitplänen). */
+export const runAs = (user, fn) => userContext.run(user || OWNER, fn);
+/** Speicher-Schlüssel des aktuellen Benutzers. */
+export const scopedKey = (key) => (isOwner() ? key : `u:${currentUser()}:${key}`);
+
+export const normalizeUser = (v) => String(v || "").trim().toLowerCase();
+export const validUserName = (v) => /^[a-z0-9][a-z0-9._-]{1,23}$/.test(v);
+
+const USERS_KEY = "users";
+const hashPin = (pin, salt) => scryptSync(String(pin), salt, 32).toString("hex");
+
+export async function listUsers() {
+  const data = await getStore({ name: SYSTEM_STORE, consistency: "strong" }).get(USERS_KEY, { type: "json" });
+  return data && typeof data === "object" ? data : {};
+}
+
+async function mutateUsers(fn) {
+  const s = getStore({ name: SYSTEM_STORE, consistency: "strong" });
+  for (let i = 0; i < 10; i++) {
+    const entry = await s.getWithMetadata(USERS_KEY, { type: "json" });
+    const next = fn({ ...((entry && entry.data) || {}) });
+    const write = await s.setJSON(USERS_KEY, next, entry ? { onlyIfMatch: entry.etag } : { onlyIfNew: true });
+    if (write.modified !== false) return next;
+    await sleep(30 + Math.random() * 100);
+  }
+  throw new Error("busy");
+}
+
+export async function addUser(name, pin) {
+  const salt = randomBytes(16).toString("hex");
+  await mutateUsers((all) => {
+    all[name] = { salt, hash: hashPin(pin, salt), createdAt: (all[name] && all[name].createdAt) || new Date().toISOString() };
+    return all;
+  });
+}
+
+export async function removeUser(name) {
+  await mutateUsers((all) => { delete all[name]; return all; });
+}
+
+/** Alle Benutzer (Besitzer zuerst) – für Erinnerungen und Wochenfeedback. */
+export async function allUsers() {
+  return [OWNER, ...Object.keys(await listUsers()).filter((u) => u !== OWNER)];
+}
+
+async function userPinValid(name, pin) {
+  if (!name || name === OWNER) return pinIsValid(pin);
+  const entry = (await listUsers())[name];
+  if (!entry || !pin) return false;
+  return timingSafeEqual(Buffer.from(hashPin(pin, entry.salt), "hex"), Buffer.from(entry.hash, "hex"));
+}
+
+/**
+ * Prüft Benutzer + PIN (Header „x-user“, „x-pin“). Ohne „x-user“ = Besitzer,
+ * damit bestehende Geräte weiter funktionieren. Gibt bei Fehler eine Antwort
+ * zurück, sonst null; ab dann gilt der Benutzer für die restliche Anfrage.
+ */
 export async function requirePin(req) {
-  if (pinIsValid(req.headers.get("x-pin"))) return null;
+  const name = normalizeUser(req.headers.get("x-user")) || OWNER;
+  // vor dem ersten await setzen, damit der Aufrufer im richtigen Kontext weiterläuft
+  userContext.enterWith(validUserName(name) ? name : "__invalid__");
+  if (validUserName(name) && await userPinValid(name, req.headers.get("x-pin"))) return null;
   await sleep(600);
   return json(401, { error: "unauthorized" });
 }
@@ -60,16 +131,27 @@ export async function readBody(req) {
   try { return await req.json(); } catch { return null; }
 }
 
+/** Speicher, dessen Schlüssel automatisch zum aktuellen Benutzer gehören. */
+function scoped(store) {
+  return {
+    get: (k, o) => store.get(scopedKey(k), o),
+    getWithMetadata: (k, o) => store.getWithMetadata(scopedKey(k), o),
+    set: (k, v, o) => store.set(scopedKey(k), v, o),
+    setJSON: (k, v, o) => store.setJSON(scopedKey(k), v, o),
+    delete: (k) => store.delete(scopedKey(k))
+  };
+}
+
 export function dataStore() {
-  return getStore({ name: DATA_STORE, consistency: "strong" });
+  return scoped(getStore({ name: DATA_STORE, consistency: "strong" }));
 }
 
 export function photoStore() {
-  return getStore({ name: PHOTO_STORE, consistency: "strong" });
+  return scoped(getStore({ name: PHOTO_STORE, consistency: "strong" }));
 }
 
 export function systemStore() {
-  return getStore({ name: SYSTEM_STORE, consistency: "strong" });
+  return scoped(getStore({ name: SYSTEM_STORE, consistency: "strong" }));
 }
 
 const colKey = (name) => `col:${name}`;
