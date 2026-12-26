@@ -79,8 +79,11 @@
 
   /* ---------- Training starten ---------- */
 
-  function lastSetsFor(name) {
-    const hist = M.exerciseHistory(store.all("sessions").filter((s) => !s.active), name);
+  /** Letzte abgeschlossene Einheit mit dieser Übung – ohne die gerade offene Einheit
+      und (beim Ansehen alter Einträge) ohne spätere Tage. Gleicher Tag zählt mit. */
+  function lastSetsFor(name, current) {
+    const hist = M.exerciseHistory(store.all("sessions").filter((s) =>
+      !s.active && (!current || (s.id !== current.id && s.date <= current.date))), name);
     return hist.length ? hist[hist.length - 1] : null;
   }
 
@@ -458,12 +461,12 @@
 
       const draw = () => {
         logger.innerHTML = s.exercises.map((ex, ei) => {
-          const last = lastSetsFor(ex.name);
+          const last = lastSetsFor(ex.name, s);
           return `
           <div class="exercise-block">
             <h4><input class="input" data-name="${ei}" value="${esc(ex.name)}" list="exerciseNames" placeholder="Übung" style="font-weight:650;background:none;padding:0;min-height:0;font-size:17px">
               <button type="button" class="btn btn--ghost btn--sm" data-del-ex="${ei}">Entfernen</button></h4>
-            <p class="last-time">${last && last.date !== s.date ? `Letztes Mal (${fmtShort(last.date)}): ${last.sets.map(fmtSet).join(" · ")}` : "Erstes Mal – viel Erfolg!"}</p>
+            <p class="last-time">${last ? `Letztes Mal (${last.date === s.date ? "heute" : fmtShort(last.date)}): ${last.sets.map(fmtSet).join(" · ")}` : "Erstes Mal – viel Erfolg!"}</p>
             <table class="set-table"><thead><tr><th>#</th><th>Gewicht</th><th>Wdh.</th><th>Pause</th><th></th></tr></thead><tbody>${setRows(ex, ei)}</tbody></table>
             <button type="button" class="btn btn--ghost btn--sm" data-add-set="${ei}">+ Satz</button>
           </div>`;
@@ -520,7 +523,7 @@
             let muscles = M.MUSCLES.filter((m) => data[`m_${m.id}`]).map((m) => m.id);
             const known = M.knownExercises(store.all("sessions"), store.all("plans")).find((k) => k.name.toLowerCase() === data.name.toLowerCase());
             if (!muscles.length && known) muscles = known.muscles;
-            const last = lastSetsFor(data.name);
+            const last = lastSetsFor(data.name, s);
             s.exercises.push({ name: data.name, muscles, sets: (last ? last.sets : [{}, {}, {}]).map((x) => ({ weight: x.weight ?? "", reps: "" })) });
             draw(); save();
           }
