@@ -40,7 +40,83 @@
   }
   function currentRanks() {
     const sessions = store.all("sessions").filter((s) => !s.active);
-    return M.strengthRanks(sessions, profile().bodyweight, today());
+    return M.strengthRanks(sessions, profile().bodyweight, today(), planExerciseNames(), rankMap());
+  }
+  /** Übungen aller eigenen Trainingspläne (ohne Pläne: alles, was trainiert wurde). */
+  function planExerciseNames() {
+    const names = store.all("plans").flatMap((p) => (p.exercises || []).map((e) => e.name)).filter(Boolean);
+    return names.length ? names : undefined;
+  }
+  /** Eigene Zuordnung Übung → Vergleichsübung */
+  const rankMap = () => (store.get("settings", "rankMap") || {}).map || {};
+
+  let rankPlanId = "";
+  /** Gewählter Plan in der Rangliste, sonst der zuletzt trainierte. */
+  function rankPlan(plans) {
+    const chosen = plans.find((p) => p.id === rankPlanId);
+    if (chosen) return chosen;
+    const last = [...store.all("sessions")].filter((s) => !s.active)
+      .sort((a, b) => b.date.localeCompare(a.date) || String(b.startedAt || "").localeCompare(String(a.startedAt || "")));
+    for (const s of last) {
+      const hit = plans.find((p) => p.id === s.planId) || plans.find((p) => p.name && p.name === s.name);
+      if (hit) return hit;
+    }
+    return plans[0] || null;
+  }
+
+  function openCompareSheet(name) {
+    const key = name.trim().toLowerCase();
+    const auto = M.standardFor(name);
+    const own = rankMap()[key] || "";
+    const list = [...M.STRENGTH_STANDARDS].sort((a, b) => a.name.localeCompare(b.name, "de"));
+    sheet({
+      title: name,
+      body: `<label class="field"><span>Vergleichen mit</span><select class="select" name="std">
+          <option value="">Automatisch (${auto ? esc(auto.name) : "kein Treffer"})</option>
+          ${list.map((x) => `<option value="${x.id}" ${own === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}
+          <option value="none" ${own === "none" ? "selected" : ""}>Kein Vergleich</option></select></label>
+        <p class="hint">Danach richtet sich der Rang dieser Übung</p>`,
+      async onSubmit(d) {
+        const map = { ...rankMap() };
+        if (d.std) map[key] = d.std; else delete map[key];
+        await store.upsert("settings", { id: "rankMap", map });
+        App.render(true);
+      }
+    });
+  }
+
+  function rankListHTML(ranks, plans, bw) {
+    if (!bw) return `<p class="empty">Trag dein Körpergewicht ein, um Ränge zu sehen</p>`;
+    const plan = rankPlan(plans);
+    const names = plan ? (plan.exercises || []).map((e) => e.name).filter(Boolean) : ranks.map((r) => r.name);
+    const byName = Object.fromEntries(ranks.map((r) => [r.name.toLowerCase(), r]));
+    const trained = new Set(store.all("sessions").flatMap((s) => (s.active ? [] : (s.exercises || []).filter((e) => (e.sets || []).some((x) => Number(x.reps) > 0)).map((e) => String(e.name).trim().toLowerCase()))));
+    const map = rankMap();
+    const rows = [...new Set(names.map((n) => n.trim()))].map((name) => {
+      const r = byName[name.toLowerCase()];
+      const open = `<button type="button" class="icon-btn icon-btn--sm" data-compare="${esc(name)}" aria-label="Vergleichsübung für ${esc(name)} ändern">${App.icon("sliders", 16)}</button>`;
+      if (!r) {
+        const std = M.standardFor(name, map);
+        const why = !std ? "Kein Vergleichswert – rechts auswählen" : trained.has(name.toLowerCase()) ? "Ohne Gewicht eingetragen" : "Noch nicht trainiert";
+        return `<li class="row">${emblem(null, 34)}<div class="row-main"><div class="row-title">${esc(name)}</div><div class="row-sub">${why}</div></div>${open}</li>`;
+      }
+      const std = r.standard;
+      const value = std.repsOnly ? `${r.best.reps} Wdh.` : `${fmtSet(r.best)}${std.per ? ` je ${std.per}` : ""}`;
+      const need = r.needed ? ` · ${esc(r.rank.next.name)} ab ${r.needed.reps ? `${r.needed.reps} Wdh.` : `${std.bodyweight ? "+" : ""}${fmtKg(r.needed.e1rm)}\u00a0kg`}` : "";
+      return `
+        <li class="row">
+          ${emblem(r.rank, 34)}
+          <div class="row-main row--click" data-exercise="${esc(name)}">
+            <div class="row-title">${esc(name)} <span class="muted small" style="font-weight:500">· ${esc(r.rank.label)}</span></div>
+            <div class="row-sub">${value}${need}</div>
+            ${r.rank.next ? `<div class="progress" style="margin-top:6px;height:6px"><span style="width:${Math.round(r.rank.progress * 100)}%;background:${r.rank.color}"></span></div>` : ""}
+          </div>${open}
+        </li>`;
+    }).join("");
+    return `
+      ${plans.length > 1 ? `<div class="chip-row" style="margin:8px 0 4px">${plans.map((p) => `<button type="button" class="chip ${plan && p.id === plan.id ? "is-active" : ""}" data-rank-plan="${p.id}">${esc(p.name)}</button>`).join("")}</div>` : plan ? `<p class="muted small">${esc(plan.name)}</p>` : ""}
+      <ul class="list">${rows || `<li class="empty">Noch keine Übungen im Plan</li>`}</ul>
+      <p class="hint" style="margin-top:12px">Verglichen wird dein geschätztes Maximum für eine Wiederholung (1RM) im Verhältnis zum Körpergewicht mit Kraftwerten von Männern. „Ab“ nennt das nötige 1RM. Maschinen und Kabelzüge unterscheiden sich je nach Studio, dort ist der Rang nur ein Richtwert.</p>`;
   }
   App.overallStrengthRank = () => M.overallRank(currentRanks());
 
@@ -211,18 +287,7 @@
             </div>
             <div class="card">
               <div class="card-title" style="margin-bottom:4px">Übungen</div>
-              <p class="hint" style="margin-bottom:6px">Maßstab: geschätztes Maximum im Verhältnis zum Körpergewicht, verglichen mit Kraftwerten von Männern. <b>Gold</b> ≈ regelmäßig trainierende Männer, Platin ≈ fortgeschritten, Diamant ≈ sehr stark.</p>
-              <ul class="list">${ranks.map((r) => `
-                <li class="row row--click" onclick="location.hash='#/training/uebung/${encodeURIComponent(r.best.name || r.standard.name)}'">
-                  ${emblem(r.rank, 34)}
-                  <div class="row-main">
-                    <div class="row-title">${esc(r.standard.name)} <span class="muted small" style="font-weight:500">· ${esc(r.rank.label)}</span></div>
-                    <div class="row-sub">${r.standard.repsOnly ? `${r.best.reps} Wdh.` : `${fmtSet(r.best)} · ${r.ratio.toLocaleString("de-DE")} × KG`}${r.needed ? ` · ${esc(r.rank.next.name)}: ${r.needed.reps ? `${r.needed.reps} Wdh.` : `1RM ${r.standard.bodyweight ? "+" : ""}${fmtKg(r.needed.e1rm)} kg`}` : ""}</div>
-                    ${r.rank.next ? `<div class="progress" style="margin-top:6px;height:6px"><span style="width:${Math.round(r.rank.progress * 100)}%;background:${r.rank.color}"></span></div>` : ""}
-                  </div>
-                </li>`).join("") || `<li class="empty">${bw ? "Trainiere eine der Rang-Übungen, um deinen Rang freizuschalten." : "Trag dein Körpergewicht ein, um Ränge zu sehen."}</li>`}
-              </ul>
-              <p class="hint" style="margin-top:10px">Rang-Übungen: ${M.STRENGTH_STANDARDS.map((x) => esc(x.name)).join(", ")}.</p>
+              ${rankListHTML(ranks, plans, bw)}
             </div>
           </div>
         </section>
@@ -267,6 +332,9 @@
     },
     mount(root) {
       $("[data-start]", root).onclick = actions.session;
+      $$("[data-rank-plan]", root).forEach((b) => b.onclick = () => { rankPlanId = b.dataset.rankPlan; App.render(true); });
+      $$("[data-compare]", root).forEach((b) => b.onclick = () => openCompareSheet(b.dataset.compare));
+      $$("[data-exercise]", root).forEach((b) => b.onclick = () => App.go(`#/training/uebung/${encodeURIComponent(b.dataset.exercise)}`));
       $("[data-new-plan]", root).onclick = async () => {
         const plan = await store.upsert("plans", { name: "Neuer Plan", exercises: [] });
         App.go(`#/training/plan/${plan.id}`);

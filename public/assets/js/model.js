@@ -303,9 +303,75 @@
     { id: "abwheel", name: "Beinheben", aliases: ["beinheben", "hanging leg raise", "leg raises"], muscles: ["abs"], repsOnly: true, t: [8, 12, 18, 25, 32] }
   ];
 
-  function standardFor(name) {
+  /* Weitere Übungen (Maschine, Kabel, Kurzhantel). Grundlage: 1RM-Werte für Männer von
+     strengthlevel.com in lb (Beginner … Elite) bei rund 172 lb Körpergewicht.
+     Mit denselben Aufschlägen auf Silber … Champion umgerechnet, die auch die
+     Grundübungen oben gegenüber diesen Tabellen haben.
+     per: "Hantel" = Gewicht je Kurzhantel, machine = Geräte unterscheiden sich, nur Richtwert.
+     Reihenfolge zählt: Der erste Treffer im (umlautfreien) Namen gewinnt. */
+  const LB_BW = 172;
+  const LIFT = [1.25, 1.15, 1.15, 1.08, 1];
+  const more = (id, name, match, muscles, lb, extra = {}) => ({ id, name, aliases: [], match, muscles, t: lb.map((v, i) => Math.round((v / LB_BW) * LIFT[i] * 100) / 100), ...extra });
+  const MACHINE = { machine: true };
+  const DB = { per: "Hantel" };
+  STRENGTH_STANDARDS.push(
+    more("reversefly", "Butterfly Reverse", /reverse.?(butterfly|fly)|(butterfly|fly).*(reverse|revers)|hintere schulter|rear delt/, ["shoulders", "back"], [50, 89, 141, 205, 277], MACHINE),
+    more("butterfly", "Butterfly", /butterfly|fliegende|\bfl(y|ys|yes|ies)\b|pec ?dec|cable ?cross/, ["chest"], [74, 125, 192, 274, 365], MACHINE),
+    more("inclinedb", "Schrägbankdrücken Kurzhantel", /(schrag|incline)(?!.*curl).*(kurzhantel|\bkh\b|dumbbell)|(kurzhantel|\bkh\b).*(schrag|incline)/, ["chest", "shoulders", "triceps"], [41, 62, 87, 117, 149], DB),
+    more("dbbench", "Bankdrücken Kurzhantel", /(bankdr|brustdr|bench).*(kurzhantel|\bkh\b)|(kurzhantel|\bkh\b|dumbbell).*(bank|brust|bench)/, ["chest", "triceps", "shoulders"], [35, 59, 90, 129, 171], DB),
+    more("chestpress", "Brustpresse", /brustpresse|chest ?press|brust ?druck|brustdr/, ["chest", "triceps", "shoulders"], [71, 125, 198, 288, 389], MACHINE),
+    more("incline", "Schrägbankdrücken", /(schragbank|incline)(?!.*curl)/, ["chest", "shoulders", "triceps"], [96, 138, 196, 260, 329]),
+    more("dipmachine", "Dips Maschine", /dip.*(maschine|machine|gerat)|(maschine|machine).*dip/, ["triceps", "chest"], [79, 144, 232, 341, 465], MACHINE),
+    more("pulloverc", "Überzüge Kabel", /uberzug|pull ?over|straight.?arm/, ["back"], [38, 75, 126, 190, 262], MACHINE),
+    more("latpulldown", "Latziehen", /lat.?zie?h|lat.?zug|latzug|pull ?down|lat maschine/, ["back", "biceps"], [85, 127, 180, 243, 312], MACHINE),
+    more("tbar", "T-Bar Rudern", /t.?bar/, ["back", "biceps"], [82, 130, 196, 273, 362]),
+    more("dbrow", "Rudern Kurzhantel", /rud.*(kurzhantel|\bkh\b|einarmig)|(kurzhantel|\bkh\b|einarmig).*rud|dumbbell row/, ["back", "biceps"], [35, 60, 94, 136, 182], DB),
+    more("cablerow", "Rudern Kabel", /rud.*(kabel|sitz|eng)|(kabel|sitz).*rud|cable row/, ["back", "biceps"], [89, 133, 189, 254, 325], MACHINE),
+    more("machinerow", "Rudern Maschine", /ruder|\brow\b|rucken (breit|eng|maschine)|ruckenzug/, ["back", "biceps"], [84, 143, 222, 318, 426], MACHINE),
+    more("facepull", "Face Pulls", /face ?pull/, ["shoulders", "back"], [27, 57, 101, 157, 223], MACHINE),
+    more("latraisem", "Seitheben Maschine", /seith.*(maschine|machine)|(maschine|machine).*seith/, ["shoulders"], [33, 70, 126, 196, 278], MACHINE),
+    more("latraise", "Seitheben", /seith|seitenheb|lateral ?raise/, ["shoulders"], [8, 18, 34, 54, 79], DB),
+    more("frontraise", "Frontheben", /fronth|front ?raise/, ["shoulders"], [7, 19, 39, 66, 98], DB),
+    more("dbpress", "Schulterdrücken Kurzhantel", /schulter.*(kurzhantel|\bkh\b)|(kurzhantel|\bkh\b).*schulter|arnold/, ["shoulders", "triceps"], [26, 43, 69, 103, 129], DB),
+    more("machinepress", "Schulterpresse Maschine", /schulter.*(maschine|machine|presse)|(maschine|machine).*schulter/, ["shoulders", "triceps"], [54, 102, 170, 254, 350], MACHINE),
+    more("shrug", "Shrugs Kurzhantel", /shrug|schulterheben|nacken/, ["back"], [32, 61, 101, 151, 209], DB),
+    more("overheadtri", "Trizeps über Kopf", /(uberkopf|uber kopf|overhead).*(triz|tric|streck|exten)|(triz|tric).*(uberkopf|uber kopf|overhead)/, ["triceps"], [22, 50, 93, 148, 214], MACHINE),
+    more("skull", "Stirndrücken", /stirndr|skull|french/, ["triceps"], [34, 60, 95, 138, 189]),
+    more("pushdown", "Trizepsdrücken Kabel", /triz|tric|push ?down/, ["triceps"], [38, 74, 125, 189, 262], MACHINE),
+    more("legcurll", "Beinbeuger liegend", /(beinbeug|beincurl|leg ?curl).*lieg|(liegend|lying).*(beinbeug|beincurl|leg ?curl)/, ["hamstrings"], [51, 88, 141, 205, 278], MACHINE),
+    more("legcurl", "Beinbeuger", /beinbeug|bein ?curl|leg ?curl|hamstring/, ["hamstrings"], [64, 111, 174, 252, 338], MACHINE),
+    more("hammer", "Hammercurls", /hammer/, ["biceps", "forearms"], [18, 32, 51, 75, 102], DB),
+    more("preacher", "Preacher Curls", /preacher|scott|larry/, ["biceps"], [37, 65, 101, 146, 197]),
+    more("cablecurl", "Bizepscurls Kabel", /(biz|curl).*(kabel|cable|maschine)|(kabel|cable|maschine).*(biz|curl)/, ["biceps"], [29, 63, 113, 178, 254], MACHINE),
+    more("dbcurl", "Bizepscurls Kurzhantel", /(biz|curl).*(kurzhantel|\bkh\b|schrag|incline)|(kurzhantel|\bkh\b|schrag|incline|dumbbell).*(biz|curl)/, ["biceps", "forearms"], [14, 29, 52, 80, 113], DB),
+    more("legext", "Beinstrecker", /beinstreck|leg ?ext/, ["quads"], [77, 134, 212, 306, 410], MACHINE),
+    more("hack", "Hackenschmidt", /hack/, ["quads", "glutes"], [119, 215, 347, 510, 694], MACHINE),
+    more("rdl", "Rumänisches Kreuzheben", /rdl|(ruman|roman|gestreckt).*(kreuz|dead)/, ["hamstrings", "glutes"], [121, 185, 265, 362, 465]),
+    more("hipthrust", "Hip Thrust", /hip ?thrust|beckenheb|glute ?bridge/, ["glutes", "hamstrings"], [84, 167, 284, 432, 603]),
+    more("abductor", "Abduktoren", /abdukt|abduct/, ["glutes"], [66, 131, 222, 337, 470], MACHINE),
+    more("calfseat", "Wadenheben sitzend", /wad.*sitz|sitz.*wad|seated calf/, ["calves"], [49, 117, 220, 357, 518], MACHINE),
+    more("crunch", "Crunch Kabel/Maschine", /crunch|bauch ?(maschine|presse|kabel)/, ["abs"], [40, 92, 169, 269, 386], MACHINE)
+  );
+  /* Grundübungen auch mit Zusätzen im Namen erkennen („Klimmzüge weit“, „Beinpresse 45°“) */
+  const BASE_MATCH = [["legpress", /beinpress|leg ?press/], ["calf", /wade|calf/], ["pullup", /klimmz|pull.?ups?\b|chin.?ups?\b/], ["dips", /\bdips?\b|barrenst/], ["abwheel", /beinheb|leg ?raise|knieheb/],
+    ["squat", /kniebeug|squat/], ["deadlift", /kreuzheb|deadlift/], ["ohp", /schulterdr|overhead ?press|military/], ["bench", /bankdr|bench/], ["curl", /curl|bizeps/]];
+
+  const plain = (s) => normName(s).replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u");
+
+  /** Vergleichsübung zu einem Namen. map = eigene Zuordnung { name: id | "none" }. */
+  function standardFor(name, map) {
     const key = normName(name);
-    return STRENGTH_STANDARDS.find((s) => s.aliases.includes(key)) || null;
+    if (!key) return null;
+    const own = map && map[key];
+    if (own === "none") return null;
+    if (own) { const hit = STRENGTH_STANDARDS.find((s) => s.id === own); if (hit) return hit; }
+    const exact = STRENGTH_STANDARDS.find((s) => s.aliases.includes(key));
+    if (exact) return exact;
+    const p = plain(name);
+    const hit = STRENGTH_STANDARDS.find((s) => s.match && s.match.test(p));
+    if (hit) return hit;
+    const base = BASE_MATCH.find(([, re]) => re.test(p));
+    return base ? STRENGTH_STANDARDS.find((s) => s.id === base[0]) : null;
   }
 
   /** Punktzahl → Rang (0–1 Bronze, 1–2 Silber, … 5+ Champion) mit Stufe III/II/I */
@@ -331,28 +397,35 @@
   }
 
   /**
-   * Rang je Standard-Übung aus den Trainings der letzten 120 Tage (sonst Allzeit-Bestwert).
-   * Ergebnis: [{ standard, best, ratio, rank, needed }]
+   * Rang je Übung aus den Trainings der letzten 120 Tage (sonst Allzeit-Bestwert).
+   * names = Übungen aus den Trainingsplänen (ohne Angabe: alle trainierten Übungen).
+   * Ergebnis: [{ name, standard, best, ratio, rank, needed }], bester Rang zuerst
    */
-  function strengthRanks(sessions, bodyweight, refDate) {
+  function strengthRanks(sessions, bodyweight, refDate, names, map) {
     const bw = Number(bodyweight) || 0;
     if (!bw) return [];
     const from = refDate ? addDays(refDate, -120) : "0000-01-01";
+    const list = names || knownExercises(sessions, []).map((e) => e.name);
+    const seen = new Set();
     const out = [];
-    STRENGTH_STANDARDS.forEach((std) => {
+    list.forEach((name) => {
+      const key = normName(name);
+      const std = standardFor(name, map);
+      if (!key || seen.has(key) || !std) return;
+      seen.add(key);
       let best = null;
       let bestScore = -1;
       let recent = false;
       (sessions || []).forEach((s) => (s.exercises || []).forEach((ex) => {
-        if (!std.aliases.includes(normName(ex.name))) return;
+        if (normName(ex.name) !== key) return;
         (ex.sets || []).forEach((set) => {
           const reps = Number(set.reps) || 0;
-          if (reps <= 0) return;
           const w = Number(set.weight) || 0;
+          if (reps <= 0 || (!w && !std.bodyweight && !std.repsOnly)) return;
           const value = std.repsOnly ? reps : (std.bodyweight ? (bw + w) : w) * (1 + Math.min(reps, 15) / 30);
           const ratio = std.repsOnly ? value : value / bw;
           const isRecent = s.date >= from;
-          const score = scoreFromRatio(ratio, std.t) + (isRecent ? 10 : 0); // aktuelle Werte bevorzugen
+          const score = scoreFromRatio(ratio, std.t) + (isRecent ? 10 : 0) + ratio / 1000; // aktuelle Werte bevorzugen
           if (score > bestScore) { bestScore = score; best = { date: s.date, weight: w, reps, ratio, name: ex.name }; recent = isRecent; }
         });
       }));
@@ -363,7 +436,7 @@
         const target = std.t[rank.index];
         needed = std.repsOnly ? { reps: Math.ceil(target) } : { e1rm: Math.round((std.bodyweight ? target * bw - bw : target * bw) * 2) / 2 };
       }
-      out.push({ standard: std, best, ratio: Math.round(best.ratio * 100) / 100, rank, recent, needed });
+      out.push({ name: name.trim(), standard: std, best, ratio: Math.round(best.ratio * 100) / 100, rank, recent, needed });
     });
     return out.sort((a, b) => b.rank.score - a.rank.score);
   }
@@ -374,7 +447,7 @@
       const hits = exerciseRanks.filter((r) => r.standard.muscles.includes(m.id));
       if (!hits.length) return { ...m, rank: null };
       const best = hits.reduce((a, b) => (b.rank.score > a.rank.score ? b : a));
-      return { ...m, rank: best.rank, from: best.standard.name };
+      return { ...m, rank: best.rank, from: best.name };
     });
   }
 

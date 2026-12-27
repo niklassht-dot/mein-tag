@@ -18,7 +18,7 @@ Im Mittelpunkt stehen drei Dinge: **Training**, **Termine** und **To-dos**.
   - Trainingspläne anlegen und Trainings als Logbuch dokumentieren
   - **Timer:** Gesamtzeit ab dem Start, nach jedem Satz ein Pausen-Timer, beides auch in der Dynamic Island
   - Kraftfortschritt pro Woche in %, Übungen über die Zeit vergleichen
-  - **Rangsystem** Bronze → Silber → Gold → Platin → Diamant → Champion mit Körperabbildung in Rangfarben
+  - **Rangsystem** Bronze → Silber → Gold → Platin → Diamant → Champion mit Körperabbildung in Rangfarben. Verglichen werden die Übungen aus den eigenen Trainingsplänen; die Vergleichsübung lässt sich je Übung ändern (Werte angelehnt an strengthlevel.com)
 - Unter „Mehr“: **Körper** (Gewicht, Fortschrittsfotos), **Ziele** (wachsen mit einer Übung mit), **Tagebuch** und **Ideen**
 
 Navigiert wird über die Tab-Leiste unten und die **Dynamic Island** oben (alle Bereiche und Schnellaktionen).
