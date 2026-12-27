@@ -127,7 +127,7 @@
         </ul>
         <div class="field"><span class="label">Neuer Tag</span>
           <div class="color-swatches">
-            <input type="color" name="color" value="#007aff" aria-label="Farbe">
+            <input type="color" name="color" value="#8e8e93" aria-label="Farbe">
             <input class="input" name="name" placeholder="Name" style="flex:1;min-width:140px">
           </div>
         </div>`,

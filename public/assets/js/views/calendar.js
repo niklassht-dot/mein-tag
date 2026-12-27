@@ -238,8 +238,8 @@
   }
 
   function dotColor(kind) {
-    if (kind === "absence") return "#2fa3c7";
-    return { appointment: "var(--c-appointment)", work: "var(--c-work)", training: "var(--c-training)", session: "var(--c-training)", followup: "var(--violet)", todo: "var(--subtle)" }[kind] || "var(--subtle)";
+    if (kind === "absence") return "#8e8e93";
+    return { appointment: "var(--c-appointment)", work: "var(--c-work)", training: "var(--c-training)", session: "var(--c-training)", followup: "var(--violet)", todo: "var(--c-todo)" }[kind] || "var(--subtle)";
   }
 
   function currentMonth(params) {
