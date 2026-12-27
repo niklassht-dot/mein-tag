@@ -418,7 +418,7 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
 .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c-work); }
 .sync-dot[data-state="saving"] { background: var(--warn); }
 .sync-dot[data-state="offline"] { background: var(--bad); }
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .corner { top: calc(14px + var(--safe-top)); right: 12px; }
   .corner #lockBtn { display: none; }
   .corner #pushBtn { width: 36px; height: 36px; padding: 0; color: var(--muted); }
@@ -900,3 +900,10 @@ body.is-locked .tabbar { display: none; }
 .type-todo .dot { background: var(--c-todo); }
 .section-link, .more-link, .btn--ghost, .back-link { color: var(--muted); }
 .section-link:hover, .more-link:hover, .btn--ghost:hover, .back-link:hover { color: var(--text); }
+/* Handy: Island endet immer vor der Glocke, Sync-Punkt sitzt an der Glocke */
+@media (max-width: 900px) {
+  .island-wrap { left: 16px; right: 56px; transform: none; justify-content: flex-start; }
+  .island { max-width: 100%; }
+  .corner .sync-dot { position: absolute; top: -2px; right: -2px; z-index: 1; }
+  .corner .sync-dot:not([data-state="saving"]):not([data-state="offline"]) { display: none; }
+}

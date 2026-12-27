@@ -492,7 +492,7 @@
     const fu = followups.filter((f) => f.date <= t).length;
     const parts = [];
     if (openTodos) parts.push(`${openTodos} To-do${openTodos > 1 ? "s" : ""}`);
-    if (fu) parts.push(`${fu} Follow-up${fu > 1 ? "s" : ""}`);
+    if (fu) parts.push(`${fu} Lead${fu > 1 ? "s" : ""}`);
     const d = M.parseISO(t);
     return { dot: "", text: `${WD_SHORT[d.getUTCDay()]}, ${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]}`, small: parts.join(" · "), href: "#/" };
   }
