@@ -25,6 +25,34 @@
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
+  /* Linien-Icons (lucide, ISC-Lizenz) – eine Größe, ein Strich */
+  const ICONS = {
+    home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+    todo: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/>',
+    dumbbell: '<path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/>',
+    book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    body: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    idea: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+    bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+    bellOff: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"/><path d="m2 2 20 20"/><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    pause: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    chevronDown: '<path d="m6 9 6 6 6-6"/>',
+    chevronLeft: '<path d="m15 18-6-6 6-6"/>',
+    chevronRight: '<path d="m9 18 6-6-6-6"/>',
+    play: '<path d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z"/>',
+    grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    cap: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+    thermo: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
+  };
+  const icon = (name, size = 18) => `<svg class="i" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+
   function uid() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     return "id-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -426,25 +454,21 @@
      ========================================================= */
 
   const NAV = [
-    { href: "#/", ico: "☀︎", label: "Heute" },
-    { href: "#/tagebuch", ico: "✎", label: "Tagebuch" },
-    { href: "#/kalender", ico: "◫", label: "Kalender" },
-    { href: "#/todos", ico: "✓", label: "To-dos" },
-    { href: "#/training", ico: "◆", label: "Training" },
-    { href: "#/laufen", ico: "➚", label: "Laufen" },
-    { href: "#/schlaf", ico: "☾", label: "Schlaf" },
-    { href: "#/koerper", ico: "◐", label: "Körper" },
-    { href: "#/ziele", ico: "◎", label: "Ziele" },
-    { href: "#/projekte", ico: "▤", label: "Projekte" },
-    { href: "#/brainstorm", ico: "✦", label: "Brainstorm" },
-    { href: "#/woche", ico: "≋", label: "Woche" }
+    { href: "#/", ico: "home", label: "Heute" },
+    { href: "#/kalender", ico: "calendar", label: "Kalender" },
+    { href: "#/todos", ico: "todo", label: "To-dos" },
+    { href: "#/training", ico: "dumbbell", label: "Training" },
+    { href: "#/koerper", ico: "body", label: "Körper" },
+    { href: "#/ziele", ico: "target", label: "Ziele" },
+    { href: "#/tagebuch", ico: "book", label: "Tagebuch" },
+    { href: "#/brainstorm", ico: "idea", label: "Ideen" },
   ];
 
   /** Schnellaktionen – werden von den Bereichen registriert. */
   const actions = {};
   const ACTION_ORDER = [
     ["todo", "+ To-do"], ["event", "+ Termin"], ["repeat", "+ Wiederkehrend"], ["week", "Woche: Urlaub / Schule / Krank"], ["work", "+ Arbeitszeit"], ["session", "Training starten"],
-    ["run", "+ Lauf"], ["weight", "+ Gewicht"], ["photo", "+ Foto"], ["sleep", "+ Schlaf"], ["idea", "+ Idee"], ["closing", "Tagesabschluss"]
+    ["weight", "+ Gewicht"], ["photo", "+ Foto"], ["idea", "+ Idee"]
   ];
 
   /** Wichtigster Kontext für die Island. */
@@ -464,8 +488,6 @@
       const inMin = minutesOf(upcoming.start) - min;
       return { dot: "warn", text: upcoming.title || "Termin", small: inMin <= 0 ? "jetzt" : `in ${inMin} min`, href: `#/tag/${t}` };
     }
-    const entry = store.get("entries", t);
-    if (min >= 21 * 60 + 15 && !M.closingDone(entry)) return { dot: "warn", text: "Tagesabschluss", small: "jetzt ausfüllen", href: `#/tagebuch/${t}` };
     const openTodos = store.all("todos").filter((x) => x.date && x.date <= t && !x.completed).length;
     const fu = followups.filter((f) => f.date <= t).length;
     const parts = [];
@@ -495,16 +517,16 @@
     const path = "#" + parseHash().path;
     $("#islandPanel").innerHTML = `
       <h3>Bereiche</h3>
-      <div class="island-nav">${NAV.map((n) => `<a href="${n.href}" class="${(n.href === "#/" ? path === "#/" || path.startsWith("#/tag/") : path.startsWith(n.href)) ? "is-active" : ""}"><span class="ico">${n.ico}</span>${n.label}</a>`).join("")}</div>
+      <div class="island-nav">${NAV.map((n) => `<a href="${n.href}" class="${(n.href === "#/" ? path === "#/" || path.startsWith("#/tag/") : path.startsWith(n.href)) ? "is-active" : ""}"><span class="ico">${icon(n.ico, 20)}</span>${n.label}</a>`).join("")}</div>
       <div class="island-sep"></div>
       <h3>Schnell</h3>
       <div class="island-actions">${ACTION_ORDER.filter(([k]) => actions[k]).map(([k, l]) => `<button type="button" data-action="${k}">${l}</button>`).join("")}</div>
       <div class="island-sep"></div>
       <div class="island-actions">
-        <button type="button" data-device="push">${push.sub && window.Notification && Notification.permission === "granted" ? "🔔 Push ist an" : "🔔 Push aktivieren"}</button>
-        <button type="button" data-device="pause">${pauseLabel()}</button>
-        ${me.owner ? `<button type="button" data-device="users">👥 Zugänge</button>` : ""}
-        <button type="button" data-device="lock">Sperren${me.user && !me.owner ? ` (${esc(me.user)})` : ""}</button>
+        <button type="button" data-device="push">${icon("bell", 16)}${push.sub && window.Notification && Notification.permission === "granted" ? "Push ist an" : "Push aktivieren"}</button>
+        <button type="button" data-device="pause">${icon("pause", 16)}${pauseLabel()}</button>
+        ${me.owner ? `<button type="button" data-device="users">${icon("users", 16)}Zugänge</button>` : ""}
+        <button type="button" data-device="lock">${icon("lock", 16)}Sperren${me.user && !me.owner ? ` (${esc(me.user)})` : ""}</button>
       </div>`;
   }
 
@@ -658,7 +680,7 @@
     sheet({
       title: "App auf dem iPhone installieren",
       body: `<div class="banner"><div><b>1. Zum Home-Bildschirm</b>Öffne die Seite in Safari und tippe auf <b style="display:inline">Teilen → Zum Home-Bildschirm</b>.</div></div>
-        <div class="banner"><div><b>2. Push einschalten</b>Öffne „Mein Tag“ vom Home-Bildschirm, tippe auf <b style="display:inline">🔔 Push aktivieren</b> und dann auf <b style="display:inline">Erlauben</b>.</div></div>
+        <div class="banner"><div><b>2. Push einschalten</b>Öffne „Mein Tag“ vom Home-Bildschirm, tippe auf <b style="display:inline">Push aktivieren</b> und dann auf <b style="display:inline">Erlauben</b>.</div></div>
         <p class="hint">Apple erlaubt Benachrichtigungen nur für Web-Apps, die auf dem Home-Bildschirm liegen (ab iOS 16.4).</p>`
     });
   }
@@ -667,7 +689,7 @@
     const btn = $("#pushBtn");
     const on = push.sub && Notification.permission === "granted";
     btn.hidden = false;
-    btn.textContent = on ? "🔔 Push an" : "🔔 Push aktivieren";
+    btn.innerHTML = icon(on ? "bell" : "bellOff", 16) + `<span>${on ? "Push an" : "Push aktivieren"}</span>`;
     btn.dataset.on = on ? "1" : "";
   }
 
@@ -834,21 +856,19 @@
   function dayItems(date) {
     const items = [];
     const sessionsDone = store.all("sessions").some((s) => s.date === date && !s.active);
-    const runDone = store.all("runs").some((r) => r.date === date);
     M.planEventsOn(store.all("events"), date).forEach((e) => {
+      if (e.type === "run") return; // Laufen ist kein Bereich mehr
       if (e.type === "absence") {
         const k = M.absenceKind(e.absence);
-        items.push({ kind: "absence", time: "", end: "", title: `${k.icon} ${e.title || k.name}`, sub: e.spanDays ? `Tag ${e.spanDay} von ${e.spanDays}` : "", ref: e, date, color: k.color });
+        items.push({ kind: "absence", time: "", end: "", title: e.title || k.name, sub: e.spanDays ? `Tag ${e.spanDay} von ${e.spanDays}` : "", ref: e, date, color: k.color });
         return;
       }
       // Training/Lauf gilt automatisch als erledigt, wenn an dem Tag eins eingetragen wurde
-      const autoDone = (e.type === "training" && sessionsDone) || (e.type === "run" && runDone);
+      const autoDone = e.type === "training" && sessionsDone;
       const span = e.spanDays ? `Tag ${e.spanDay}/${e.spanDays}` : "";
       items.push({ kind: e.type, time: e.spanDays && e.spanDay > 1 ? "" : e.start || "", end: e.spanDays && e.spanDay < e.spanDays ? "" : e.end || "", title: e.title, sub: [span, e.location, e.department, M.repeatLabel(e)].filter(Boolean).join(" · "), ref: e, date, done: e.done || autoDone, autoDone: autoDone && !e.done });
     });
     store.all("sessions").filter((s) => s.date === date && !s.active).forEach((s) => items.push({ kind: "session", time: "", title: s.name || "Training", sub: `${(s.exercises || []).length} Übungen`, ref: s }));
-    store.all("runs").filter((r) => r.date === date).forEach((r) => items.push({ kind: "runlog", time: "", title: `Lauf ${r.distance} km`, sub: r.pace ? `${r.pace} min/km` : "", ref: r, done: true }));
-    store.all("runPlan").filter((r) => r.date === date).forEach((r) => items.push({ kind: "runplan", time: "", title: r.title || "Geplanter Lauf", sub: r.targetDistance ? `Ziel ${r.targetDistance} km` : "", ref: r }));
     store.all("todos").filter((t) => t.date === date).forEach((t) => items.push({ kind: "todo", time: "", title: t.title, sub: "", ref: t, done: t.completed }));
     followups.filter((f) => f.date === date).forEach((f) => items.push({ kind: "followup", time: "", title: `${f.kind === "call" ? "Anrufen" : "Follow-up"}: ${f.company}`, sub: f.phone, ref: f }));
     return items.sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
@@ -870,7 +890,7 @@
   /* Push pausieren bis zu einem Datum (z. B. krank, Urlaub) */
   function pauseLabel() {
     const p = store.get("settings", "profile") || {};
-    return p.pushPausedUntil && p.pushPausedUntil > today() ? `⏸ Push pausiert bis ${fmtShort(p.pushPausedUntil)}` : "⏸ Push pausieren";
+    return p.pushPausedUntil && p.pushPausedUntil > today() ? `Push pausiert bis ${fmtShort(p.pushPausedUntil)}` : "Push pausieren";
   }
   function openPushPause() {
     const p = store.get("settings", "profile") || {};
@@ -916,6 +936,6 @@
     WEEKDAYS, WD_SHORT, MONTHS, TYPE_LABEL,
     api, store, sync, toast, sheet, confirm: confirmDialog, bindSliders,
     route, go, render, actions, dayItems, toggleEventDone, tagById, iosHint, isIOS, isStandalone, clock, photoUrl, hydratePhotos,
-    start
+    icon, followupsEnabled: () => me.owner, start
   };
 })();

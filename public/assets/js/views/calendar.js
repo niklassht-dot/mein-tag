@@ -12,7 +12,6 @@
     { id: "appointment", label: "Termin" },
     { id: "work", label: "Arbeit" },
     { id: "training", label: "Gym / Training" },
-    { id: "run", label: "Lauf" },
     { id: "absence", label: "Abwesend" }
   ];
   const WD = M.WEEKDAY_SHORT; // Mo … So
@@ -38,7 +37,7 @@
         </div>
         ${!isNew && occ ? `<label class="check"><input type="checkbox" name="doneHere" ${doneHere ? "checked" : ""}> Am ${esc(fmtShort(occ))} erledigt</label>` : ""}
         <div class="field" data-show="absence"><span>Art</span>
-          <div class="chip-row">${M.ABSENCES.map((a) => `<label class="chip ${(e.absence || "vacation") === a.id ? "is-active" : ""}"><input type="radio" hidden name="absence" value="${a.id}" ${(e.absence || "vacation") === a.id ? "checked" : ""}>${a.icon} ${a.name}</label>`).join("")}</div>
+          <div class="chip-row">${M.ABSENCES.map((a) => `<label class="chip ${(e.absence || "vacation") === a.id ? "is-active" : ""}"><input type="radio" hidden name="absence" value="${a.id}" ${(e.absence || "vacation") === a.id ? "checked" : ""}>${App.icon(a.icon, 16)}${a.name}</label>`).join("")}</div>
           <p class="hint">Urlaub und Berufsschule ersetzen die Arbeit, Training bleibt. „Krank“ pausiert die ganze Routine und die Push-Erinnerungen.</p>
         </div>
         <label class="field"><span>Titel</span><input class="input" name="title" value="${esc(e.title)}" placeholder="z. B. Training A" ${isNew ? "autofocus" : ""}></label>
@@ -136,7 +135,7 @@
         </div>
         <div class="absence-grid">${M.ABSENCES.map((a) => `
           <button type="button" class="absence-btn" data-absence="${a.id}" style="--c:${a.color}">
-            <span class="absence-ico">${a.icon}</span><b>${a.name}</b>
+            <span class="absence-ico">${App.icon(a.icon, 20)}</span><b>${a.name}</b>
             <small>${a.id === "school" ? "Mo–Fr · Arbeit entfällt" : a.id === "sick" ? "Mo–So · keine Routine, keine Pushs" : "Mo–So · Arbeit entfällt, Training bleibt"}</small>
           </button>`).join("")}</div>
         <p class="hint" data-existing></p>`,
@@ -158,7 +157,7 @@
             endDate: M.addDays(w, kind.id === "school" ? 4 : 6), repeat: "none", start: "", end: "",
             remind: false, location: "", department: "", notes: "", doneDates: [], skipDates: []
           });
-          App.toast(`${kind.icon} ${label(w)}: ${kind.name}`);
+          App.toast(`${label(w)}: ${kind.name}`);
           close();
         });
       }
@@ -174,8 +173,6 @@
   App.openDayItem = function (item) {
     if (["appointment", "work", "training", "run", "absence"].includes(item.kind)) return App.openEventSheet(item.ref, item.date);
     if (item.kind === "session") return App.go(`#/training/session/${item.ref.id}`);
-    if (item.kind === "runlog") return App.openRunSheet && App.openRunSheet(item.ref);
-    if (item.kind === "runplan") return App.openRunPlanSheet && App.openRunPlanSheet(item.ref);
     if (item.kind === "todo") return App.openTodoSheet && App.openTodoSheet(item.ref);
     if (item.kind === "followup") return window.open(item.ref.url, "_blank", "noopener");
   };
@@ -242,7 +239,7 @@
 
   function dotColor(kind) {
     if (kind === "absence") return "#2fa3c7";
-    return { appointment: "var(--blue)", work: "var(--accent)", training: "var(--bad)", session: "var(--bad)", run: "var(--good)", runlog: "var(--good)", runplan: "var(--good)", followup: "var(--violet)", todo: "var(--subtle)" }[kind] || "var(--subtle)";
+    return { appointment: "var(--c-appointment)", work: "var(--c-work)", training: "var(--c-training)", session: "var(--c-training)", followup: "var(--violet)", todo: "var(--subtle)" }[kind] || "var(--subtle)";
   }
 
   function currentMonth(params) {
@@ -296,7 +293,7 @@
           </section>
         </div>
         <div class="chip-row" style="margin-top:16px">
-          ${["appointment", "work", "training", "run", "followup", "todo"].map((k) => `<span class="pill"><i class="dot" style="background:${dotColor(k)}"></i>${{ appointment: "Termine", work: "Arbeit", training: "Training", run: "Laufen", followup: "Lead-Follow-ups", todo: "To-dos" }[k]}</span>`).join("")}
+          ${["appointment", "work", "training", ...(App.followupsEnabled() ? ["followup"] : []), "todo"].map((k) => `<span class="pill"><i class="dot" style="background:${dotColor(k)}"></i>${{ appointment: "Termine", work: "Arbeit", training: "Training", run: "Laufen", followup: "Lead-Follow-ups", todo: "To-dos" }[k]}</span>`).join("")}
         </div>`;
     },
     mount(root, params, query) {

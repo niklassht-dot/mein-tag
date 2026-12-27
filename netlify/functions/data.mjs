@@ -30,7 +30,6 @@ async function seedRoutineOnce() {
   const today = d.toISOString().slice(0, 10);
   const routine = [
     { type: "work", title: "Arbeit", start: "08:15", end: "16:15", weekdays: [1, 2, 3, 4, 5] },
-    { type: "run", title: "Lauf", start: "", end: "", weekdays: [3, 6] },
     { type: "training", title: "Gym", start: "", end: "", weekdays: [1, 2, 4, 5] }
   ];
   await mutateCollection("events", (items) => {

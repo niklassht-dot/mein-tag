@@ -132,6 +132,14 @@
     });
   };
 
+  /** Für die Startseite: Plan direkt starten bzw. letzte Sätze einer Übung. */
+  App.startTraining = (planId) => {
+    const active = store.all("sessions").find((x) => x.active);
+    if (active) return App.go(`#/training/session/${active.id}`);
+    startSession(store.all("plans").find((p) => p.id === planId) || null);
+  };
+  App.lastSetsFor = (name) => lastSetsFor(name);
+
   /* ---------- Übersicht ---------- */
 
   route("/training", {
@@ -144,7 +152,6 @@
       const ranks = currentRanks();
       const overall = M.overallRank(ranks);
       const muscles = M.muscleRanks(ranks);
-      const endurance = M.enduranceRank(store.all("runs"));
       const plans = store.all("plans");
       const recent = [...sessions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
       const exercises = M.knownExercises(sessions, plans);
@@ -153,7 +160,7 @@
 
       return `
         <header class="page-head">
-          <div><p class="eyebrow">Training Track</p><h1 class="page-title">Training</h1></div>
+          <div><p class="eyebrow">Pläne, Logbuch und Ränge</p><h1 class="page-title">Training</h1></div>
           <div class="chip-row">
             <button class="btn btn--soft btn--sm" data-new-plan>+ Plan</button>
             <button class="btn btn--primary btn--sm" data-start>${active ? "Training fortsetzen" : "Training starten"}</button>
@@ -171,12 +178,11 @@
             <div class="big-number">${thisWeek}<small>Trainings</small></div>
             <div class="muted small">${sessions.length} insgesamt</div>
           </div>
-          <a class="card card--link" href="#/laufen">
-            <div class="card-kicker">Ausdauer-Rang</div>
-            ${endurance ? `<div style="display:flex;align-items:center;gap:10px;margin-top:4px">${emblem(endurance.rank, 40)}<div><div class="big-number" style="font-size:24px">${esc(endurance.rank.label)}</div>
-              <div class="muted small">5 km ≈ ${M.formatDuration(endurance.est5k, false)}${endurance.nextTime ? ` · ${esc(endurance.rank.next.name)} ab ${M.formatDuration(endurance.nextTime, false)}` : ""}</div></div></div>`
-              : `<div class="muted small" style="margin-top:6px">Rang ab dem ersten Lauf über 3 km.</div>`}
-          </a>
+          ${recent[0] ? `<a class="card card--link" href="#/training/session/${recent[0].id}">
+            <div class="card-kicker">Letzte Einheit</div>
+            <div class="big-number">${esc(recent[0].name || "Training")}</div>
+            <div class="muted small">${esc(App.relDay(recent[0].date))} · ${(recent[0].exercises || []).length} Übungen</div>
+          </a>` : `<div class="card"><div class="card-kicker">Letzte Einheit</div><div class="big-number">–</div><div class="muted small">Noch kein Training eingetragen</div></div>`}
         </div>
 
         ${!bw ? `
@@ -466,7 +472,7 @@
           <div class="exercise-block">
             <h4><input class="input" data-name="${ei}" value="${esc(ex.name)}" list="exerciseNames" placeholder="Übung" style="font-weight:650;background:none;padding:0;min-height:0;font-size:17px">
               <button type="button" class="btn btn--ghost btn--sm" data-del-ex="${ei}">Entfernen</button></h4>
-            <p class="last-time">${last ? `Letztes Mal (${last.date === s.date ? "heute" : fmtShort(last.date)}): ${last.sets.map(fmtSet).join(" · ")}` : "Erstes Mal – viel Erfolg!"}</p>
+            <p class="last-time">${last ? `Letztes Mal (${last.date === s.date ? "heute" : fmtShort(last.date)}): ${last.sets.map(fmtSet).join(" · ")}` : "Erstes Mal"}</p>
             <table class="set-table"><thead><tr><th>#</th><th>Gewicht</th><th>Wdh.</th><th>Pause</th><th></th></tr></thead><tbody>${setRows(ex, ei)}</tbody></table>
             <button type="button" class="btn btn--ghost btn--sm" data-add-set="${ei}">+ Satz</button>
           </div>`;
@@ -536,7 +542,7 @@
         const secs = Math.max(60, Math.round((Date.now() - new Date(s.startedAt || Date.now())) / 1000));
         const rests = s.exercises.flatMap((ex) => ex.sets.map((x) => x.restBefore)).filter(Boolean);
         await save({ active: false, durationMin: Math.round(secs / 60), durationSec: secs, lastSetAt: "", avgRestSec: rests.length ? Math.round(rests.reduce((a, b) => a + b, 0) / rests.length) : null });
-        App.toast("Training gespeichert 💪");
+        App.toast("Training gespeichert");
         App.go("#/training");
       };
       const done = $("[data-done]", root);

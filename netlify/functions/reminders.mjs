@@ -1,6 +1,5 @@
 /* ==========================================================
    Erinnerungen (Netlify Scheduled Function, alle 5 Minuten)
-     21:15 Uhr  Tagesabschluss – nur, wenn er noch nicht ausgefüllt ist
      30 Min.    vor Terminen und geplanten Trainings mit Uhrzeit
      8:00 Uhr   heutige offene To-dos (eine Sammel-Nachricht)
    Gesendete Erinnerungen werden protokolliert (nichts doppelt).
@@ -12,7 +11,6 @@ import { pushStore, sendToSubscriptions, listSubscriptions } from "../shared/pus
 
 const Model = globalThis.LifeModel;
 const LOG_KEY = "reminder-log";
-const CLOSING_TIME = 21 * 60 + 15;
 const EVENT_LEAD_MIN = 30;
 const TODO_TIME = 8 * 60;
 
@@ -28,22 +26,10 @@ export function dueReminders({ entries, events, todos, settings }, now) {
   // Krank oder Push-Pause → heute keine Erinnerungen
   if (Model.pushMuted(events, settings, today)) return out;
 
-  // Tagesabschluss
-  const entry = (entries || []).find((e) => e.id === today || e.date === today);
-  if (minute >= CLOSING_TIME && !Model.closingDone(entry)) {
-    out.push({
-      key: `closing:${today}`,
-      title: "Zeit für deinen Tagesabschluss",
-      body: "Dankbarkeit, was lief gut und schlecht – plus deine fünf Bewertungen.",
-      url: `/#/tagebuch/${today}`,
-      tag: "closing"
-    });
-  }
-
   // Termine & geplante Trainings
   Model.planEventsOn(events, today).forEach((ev) => {
     if (ev.remind === false || ev.done) return;
-    if (!["appointment", "training", "run"].includes(ev.type)) return;
+    if (!["appointment", "training"].includes(ev.type)) return;
     const start = minutesOf(ev.start);
     if (start === null) return;
     if (minute >= start - EVENT_LEAD_MIN && minute < start) {

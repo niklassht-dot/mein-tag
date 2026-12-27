@@ -165,8 +165,8 @@
         <div class="row-title">${esc(t.title)}</div>
         ${tag ? `<div class="row-sub"><span class="tag-dot" style="background:${esc(tag.color)};display:inline-block;vertical-align:-1px"></span> ${esc(tag.name)}</div>` : ""}
       </div>
-      ${!t.completed && t.remind === "time" && t.remindTime ? `<span class="pill" title="Eigene Push-Erinnerung">🔔 ${esc(t.remindTime)}</span>` : ""}
-      ${!t.completed && t.remind === "off" ? `<span class="pill" title="Keine Push-Erinnerung">🔕</span>` : ""}
+      ${!t.completed && t.remind === "time" && t.remindTime ? `<span class="pill" title="Eigene Push-Erinnerung">${App.icon("bell", 12)}${esc(t.remindTime)}</span>` : ""}
+      ${!t.completed && t.remind === "off" ? `<span class="pill" title="Keine Push-Erinnerung">${App.icon("bellOff", 12)}</span>` : ""}
       ${t.date ? `<span class="pill ${overdue ? "pill--bad" : ""}">${esc(relDay(t.date))}</span>` : ""}
     </li>`;
   };
@@ -220,7 +220,7 @@
         <header class="page-head">
           <div><p class="eyebrow">To-dos</p><h1 class="page-title">Aufgaben</h1></div>
           <div class="chip-row">
-            <button class="btn btn--soft btn--sm" data-reminders aria-label="Erinnerungen einstellen">🔔</button>
+            <button class="btn btn--soft btn--sm" data-reminders aria-label="Erinnerungen einstellen">${App.icon("bell", 16)}</button>
             <button class="btn btn--soft btn--sm" data-tags>Tags</button>
             <button class="btn btn--primary btn--sm" data-add>+ To-do</button>
           </div>

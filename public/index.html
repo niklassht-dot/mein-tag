@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>Mein Tag</title>
-  <meta name="description" content="Persönliches Tagebuch und Life-Management-System.">
+  <meta name="description" content="Training, Termine und To-dos.">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -54,7 +54,7 @@
 
     <div class="corner">
       <span class="sync-dot" id="syncDot" title="Synchronisiert"></span>
-      <button class="btn btn--soft btn--sm" id="pushBtn" hidden>🔔 Push aktivieren</button>
+      <button class="btn btn--soft btn--sm" id="pushBtn" hidden aria-label="Push aktivieren">Push aktivieren</button>
       <button class="btn btn--soft btn--sm" id="lockBtn">Sperren</button>
     </div>
 
@@ -94,10 +94,8 @@
   <script src="/assets/js/views/todos.js"></script>
   <script src="/assets/js/views/training.js"></script>
   <script src="/assets/js/views/goals.js"></script>
-  <script src="/assets/js/views/health.js"></script>
   <script src="/assets/js/views/body.js"></script>
   <script src="/assets/js/views/brainstorm.js"></script>
-  <script src="/assets/js/views/weekly.js"></script>
   <script>App.start();</script>
 </body>
 </html>

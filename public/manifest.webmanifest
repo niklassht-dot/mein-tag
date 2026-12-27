@@ -1,7 +1,7 @@
 {
   "name": "Mein Tag",
   "short_name": "Mein Tag",
-  "description": "Tagebuch, Training, Kalender, Ziele – dein persönliches System.",
+  "description": "Training, Termine und To-dos.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

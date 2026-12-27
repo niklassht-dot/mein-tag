@@ -14,9 +14,7 @@
   const PROJECT_STATUS = ["Idee", "Aktiv", "Pausiert", "Abgeschlossen"];
   const LINKS = [
     { id: "manual", label: "Selbst eintragen" },
-    { id: "exercise", label: "Training (Übung)" },
-    { id: "projects", label: "Abgeschlossene Projekte" },
-    { id: "runs", label: "Gelaufene Kilometer" }
+    { id: "exercise", label: "Training (Übung)" }
   ];
 
   const num = (n) => (Math.round(Number(n) * 10) / 10).toLocaleString("de-DE");
@@ -153,26 +151,9 @@
           <div><p class="eyebrow">Langfristig</p><h1 class="page-title">Ziele</h1></div>
           <button class="btn btn--primary btn--sm" data-add>+ Ziel</button>
         </header>
-        <div class="grid grid-2">${goals.map(App.goalCardHTML).join("") || `<div class="card"><p class="empty">Noch keine Ziele. Ziele können automatisch aus Training, Projekten oder Läufen mitwachsen.</p></div>`}</div>
-        <section class="section">
-          <div class="section-head"><h2 class="section-title">Projekte</h2><a class="section-link" href="#/projekte">Alle ›</a></div>
-          <div class="grid grid-3">${store.all("projects").filter((p) => p.status !== "Abgeschlossen").map(App.projectCardHTML).join("") || `<p class="empty">Keine aktiven Projekte.</p>`}</div>
-        </section>`;
+        <div class="grid grid-2">${goals.map(App.goalCardHTML).join("") || `<div class="card"><p class="empty">Noch keine Ziele. Mit einer Übung verknüpft, wächst ein Ziel automatisch mit deinem Training mit.</p></div>`}</div>`;
     },
     mount(root) { $("[data-add]", root).onclick = () => App.openGoalSheet(); bindCards(root); }
   });
 
-  route("/projekte", {
-    render() {
-      const order = (p) => PROJECT_STATUS.indexOf(p.status) === 1 ? 0 : PROJECT_STATUS.indexOf(p.status) + 1;
-      const projects = store.all("projects").sort((a, b) => order(a) - order(b) || a.title.localeCompare(b.title, "de"));
-      return `
-        <header class="page-head">
-          <div><p class="eyebrow">Aktuell</p><h1 class="page-title">Projekte</h1></div>
-          <button class="btn btn--primary btn--sm" data-add>+ Projekt</button>
-        </header>
-        <div class="grid grid-3">${projects.map(App.projectCardHTML).join("") || `<div class="card"><p class="empty">Noch keine Projekte.</p></div>`}</div>`;
-    },
-    mount(root) { $("[data-add]", root).onclick = () => App.openProjectSheet(); bindCards(root); }
-  });
 })();
