@@ -33,8 +33,8 @@ export default async (req) => {
     if (action === "test" && req.method === "POST") {
       const body = (await readBody(req)) || {};
       return json(200, await sendToSubscriptions({
-        title: "Benachrichtigungen sind aktiv ✓",
-        body: "Um 21:15 Uhr erinnere ich dich an deinen Tagesabschluss.",
+        title: "Benachrichtigungen sind aktiv",
+        body: "Ich erinnere dich an Termine, Trainings und To-dos.",
         url: "/",
         tag: "test"
       }, typeof body.endpoint === "string" ? body.endpoint : null));
