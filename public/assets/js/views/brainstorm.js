@@ -64,7 +64,7 @@
 
   /* ---------- Zeichenfläche ---------- */
 
-  const COLORS = ["#1d1d1f", "#d4483b", "#3a7bd5", "#2f9e63", "#c98a1b"];
+  const COLORS = ["#1d1d1f", "#ff3b30", "#007aff", "#34c759", "#ff9500"];
   const SIZES = [{ px: 2, label: "fein" }, { px: 5, label: "mittel" }, { px: 12, label: "dick" }];
 
   route("/brainstorm/skizze/:id", {

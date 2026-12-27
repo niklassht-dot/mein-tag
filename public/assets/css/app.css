@@ -1,8 +1,8 @@
 /* ==========================================================
    Mein Tag – Design
    Richtung: ruhig, genau, mit Zug. Welt: Trainingslogbuch und
-   Schreibtischkalender. Neutrale Flächen, ein grüner Akzent
-   (gehört dem Training), eine Schrift: Archivo, Zahlen gleich breit.
+   Schreibtischkalender. Neutrale Flächen, iOS-Systemfarben: Blau zum
+   Tippen, Grün fürs Training, Rot für heute, eine Schrift: Archivo, Zahlen gleich breit.
    ========================================================== */
 
 @font-face {
@@ -14,25 +14,29 @@
 }
 
 :root {
-  --bg: #f5f5f7;
+  --today: #ff3b30;
+  --train-text: #1f7d38;
+  --train-soft: rgba(52, 199, 89, 0.14);
+  --train: #34c759;
+  --bg: #f2f2f7;
   --surface: #ffffff;
-  --surface-2: #fafafa;
-  --fill: #f0f0f2;
-  --text: #1d1d1f;
-  --muted: #5e5e63;
-  --subtle: #7d7d82;
-  --line: rgba(0, 0, 0, 0.08);
-  --line-strong: rgba(0, 0, 0, 0.14);
-  --accent: #1f7a4d;           /* Grün */
-  --accent-ink: #4cc38a;       /* Grün auf schwarzen Flächen */
-  --accent-strong: #1b6b43;
-  --accent-soft: rgba(31, 122, 77, 0.10);
-  --ink: #111113;              /* Island */
-  --good: #2f9e63;
-  --warn: #c98a1b;
-  --bad: #d4483b;
-  --blue: #3a7bd5;
-  --violet: #7a5af5;
+  --surface-2: #f9f9fb;
+  --fill: #e5e5ea;
+  --text: #1c1c1e;
+  --muted: #636366;
+  --subtle: #7c7c80;
+  --line: rgba(60, 60, 67, 0.12);
+  --line-strong: rgba(60, 60, 67, 0.29);
+  --accent: #0071e3;
+  --accent-ink: #30d158;
+  --accent-strong: #0066cc;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+  --ink: #1c1c1e;
+  --good: #248a3d;
+  --warn: #b25000;
+  --bad: #d70015;
+  --blue: #007aff;
+  --violet: #af52de;
 
   --radius-lg: 20px;
   --radius: 14px;
@@ -40,9 +44,9 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.18);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --c-appointment: #5a7db5;
-  --c-work: #8e8e93;
-  --c-training: var(--accent);
+  --c-appointment: #007aff;
+  --c-work: #ff9500;
+  --c-training: var(--train);
   --font: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -52,19 +56,28 @@
   :root {
     --bg: #000000;
     --surface: #1c1c1e;
-    --surface-2: #232325;
+    --surface-2: #242426;
     --fill: #2c2c2e;
-    --text: #f5f5f7;
-    --muted: #a1a1a6;
-    --subtle: #85858b;
-    --c-appointment: #7d9fd6;
-    --line: rgba(255, 255, 255, 0.09);
-    --line-strong: rgba(255, 255, 255, 0.16);
-    --accent: #4cc38a;
-    --accent-strong: #6fd3a3;
-    --accent-soft: rgba(76, 195, 138, 0.14);
+    --text: #ffffff;
+    --muted: #aeaeb2;
+    --subtle: #8e8e93;
+    --c-appointment: #0a84ff;
+    --line: rgba(84, 84, 88, 0.6);
+    --line-strong: rgba(120, 120, 128, 0.7);
+    --accent: #0a84ff;
+    --accent-strong: #409cff;
+    --accent-soft: rgba(10, 132, 255, 0.2);
     --ink: #1c1c1e;
     --shadow: none;
+    --train: #30d158;
+    --train-soft: rgba(48, 209, 88, 0.16);
+    --train-text: #30d158;
+    --good: #30d158;
+    --warn: #ff9f0a;
+    --bad: #ff6961;
+    --today: #ff453a;
+    --violet: #bf5af2;
+    --c-work: #ff9f0a;
   }
 }
 
@@ -194,8 +207,8 @@ a { color: inherit; text-decoration: none; }
 }
 .btn:active { transform: scale(0.97); }
 .btn .i { flex: none; }
-.btn--primary { background: var(--text); color: var(--bg); }
-.btn--accent { background: var(--accent); color: var(--surface); }
+.btn--primary { background: var(--accent); color: #fff; }
+.btn--accent { background: var(--accent); color: #fff; }
 .btn--soft { background: var(--fill); color: var(--text); }
 .btn--ghost { color: var(--accent-strong); padding: 0 8px; }
 .btn--danger { color: var(--bad); }
@@ -223,7 +236,7 @@ a { color: inherit; text-decoration: none; }
   gap: 6px;
   white-space: nowrap;
 }
-.chip.is-active { background: var(--text); color: var(--bg); }
+.chip.is-active { background: var(--accent); color: #fff; }
 .chip .dot { width: 8px; height: 8px; }
 
 /* ---------------- Formulare ---------------- */
@@ -283,8 +296,8 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
   display: grid; place-items: center;
   transition: background 0.2s, border-color 0.2s;
 }
-.tick[aria-checked="true"] { background: var(--text); border-color: var(--text); }
-.tick[aria-checked="true"]::after { content: ""; width: 5px; height: 10px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.tick[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.tick[aria-checked="true"]::after { content: ""; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
 .is-done .row-title { text-decoration: line-through; color: var(--subtle); }
 
 /* Fortschritt */
@@ -374,7 +387,7 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
 }
 .island-nav a:hover, .island-nav a.is-active { background: rgba(255,255,255,.1); }
 .island-nav .ico { line-height: 0; color: rgba(255,255,255,.7); }
-.island-nav a.is-active .ico { color: var(--accent-ink); }
+.island-nav a.is-active .ico { color: #0a84ff; }
 .island-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .island-actions button {
   height: 36px; padding: 0 12px; border-radius: 10px;
@@ -417,8 +430,8 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
   z-index: 40;
   width: 52px; height: 52px;
   border-radius: 16px;
-  background: var(--text);
-  color: var(--bg);
+  background: var(--accent);
+  color: #fff;
   font-size: 26px;
   font-weight: 300;
   box-shadow: 0 8px 24px rgba(0,0,0,.18);
@@ -491,8 +504,8 @@ body.is-locked .app-ui { display: none !important; }
 
 .timeline { list-style: none; position: relative; }
 .timeline .row { border-top: 0; padding: 9px 0; }
-.type-appointment .dot { background: var(--blue); }
-.type-work .dot { background: var(--accent); }
+.type-appointment .dot { background: var(--c-appointment); }
+.type-work .dot { background: var(--c-work); }
 .type-training .dot, .type-session .dot { background: var(--bad); }
 .type-run .dot, .type-runplan .dot { background: var(--good); }
 .type-followup .dot { background: var(--violet); }
@@ -523,13 +536,13 @@ body.is-locked .app-ui { display: none !important; }
 .plan-box::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c); }
 .plan-box:hover { background: var(--fill); }
 .plan-box .tick { margin-top: 1px; background: var(--surface); }
-.plan-box .tick[aria-checked="true"] { background: var(--text); }
+.plan-box .tick[aria-checked="true"] { background: var(--accent); }
 .plan-main { flex: 1; min-width: 0; }
 .plan-title { font-weight: 500; font-size: 15px; overflow-wrap: anywhere; }
 .plan-sub { font-size: 13px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
 .plan-box.is-done { opacity: .5; }
 .plan-box.is-done .plan-title { text-decoration: line-through; }
-.now-line { position: relative; height: 0; border-top: 1px solid var(--bad); margin: 4px 0 4px 56px; }
+.now-line { position: relative; height: 0; border-top: 1px solid var(--today); margin: 4px 0 4px 56px; }
 .plan-row--now { position: relative; }
 .now-line--inside { position: absolute; left: 0; right: 0; margin: 0 0 0 56px; z-index: 2; pointer-events: none; }
 .now-line span { position: absolute; left: -56px; top: -8px; font-variant-numeric: tabular-nums; font-size: 11px; color: var(--bad); background: var(--surface); padding-right: 4px; }
@@ -559,7 +572,7 @@ body.is-locked .app-ui { display: none !important; }
 }
 .cal-day:hover { background: var(--fill); }
 .cal-day.is-other { color: var(--subtle); }
-.cal-day.is-today .cal-num { background: var(--text); color: var(--bg); }
+.cal-day.is-today .cal-num { background: var(--today); color: #fff; }
 .cal-day.is-selected { background: var(--fill); }
 .cal-day.is-holiday .cal-num { color: var(--bad); }
 .cal-num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 500; }
@@ -610,7 +623,7 @@ body.is-locked .app-ui { display: none !important; }
 
 .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding-top: 10px; }
 .bar-chart .bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; min-width: 0; }
-.bar-chart .bar i { display: block; width: 100%; max-width: 32px; border-radius: 4px 4px 2px 2px; background: var(--accent); min-height: 3px; transition: height .7s var(--ease); }
+.bar-chart .bar i { display: block; width: 100%; max-width: 32px; border-radius: 4px 4px 2px 2px; background: var(--train); min-height: 3px; transition: height .7s var(--ease); }
 .bar-chart .bar span { font-size: 11px; color: var(--subtle); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .rank-hero { display: flex; align-items: center; gap: 16px; }
@@ -637,8 +650,8 @@ body.is-locked .app-ui { display: none !important; }
 .workout-timer b { font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 500; }
 .workout-timer__rest { text-align: right; }
 .workout-timer__rest b { color: var(--accent-ink); }
-.set-table tr.is-set-done .input { background: var(--accent-soft); }
-.set-table tr.is-set-done .idx { color: var(--accent-strong); }
+.set-table tr.is-set-done .input { background: var(--train-soft); }
+.set-table tr.is-set-done .idx { color: var(--train-text); }
 .rest-cell { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; width: 64px; }
 
 /* Körper */
@@ -837,8 +850,8 @@ body.is-locked .tabbar { display: none; }
 .train-week { min-width: 0; }
 .train-count { font-size: 13px; color: var(--tc-muted); margin-top: 8px; }
 .train-count .fig { color: #f5f5f7; }
-.train-card .btn--primary { background: var(--accent); color: #06170e; }
-.train-card .btn--primary:hover { background: #62cf9a; }
+.train-card .btn--primary { background: var(--accent); color: #00210a; }
+.train-card .btn--primary:hover { background: #4bdc70; }
 .train-card .btn--soft { background: rgba(255,255,255,.1); color: #f5f5f7; }
 .train-card .btn--soft:hover { background: rgba(255,255,255,.16); }
 
@@ -848,7 +861,7 @@ body.is-locked .tabbar { display: none; }
 .wk-label { font-size: 11px; color: var(--tc-muted); }
 .wk-day.is-today .wk-label { color: #f5f5f7; font-weight: 500; }
 .wk-mark { width: 20px; height: 20px; border-radius: 6px; background: rgba(255,255,255,.06); border: 1px solid transparent; }
-.wk-day.is-planned .wk-mark { border-color: rgba(76, 195, 138, 0.7); background: transparent; }
+.wk-day.is-planned .wk-mark { border-color: rgba(48, 209, 88, 0.7); background: transparent; }
 .wk-day.is-missed .wk-mark { border-color: rgba(255,255,255,.18); background: transparent; }
 .wk-day.is-done .wk-mark { background: var(--accent); }
 .wk-day.is-today .wk-mark { box-shadow: 0 0 0 2px var(--ink), 0 0 0 3px rgba(255,255,255,.5); }
@@ -878,3 +891,4 @@ body.is-locked .tabbar { display: none; }
   .page-head { position: relative; }
   .page-head .day-nav { position: absolute; right: 0; top: -16px; }
 }
+.tabbar__item.is-active { color: var(--accent); }

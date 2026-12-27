@@ -84,9 +84,9 @@
        Krank          → Arbeit, Gym und Lauf entfallen
        Krank          → zusätzlich keine Push-Erinnerungen */
   const ABSENCES = [
-    { id: "vacation", name: "Urlaub", icon: "sun", hides: ["work"], color: "#2fa3c7" },
-    { id: "school", name: "Berufsschule", icon: "cap", hides: ["work"], color: "#7a5af5" },
-    { id: "sick", name: "Krank", icon: "thermo", hides: ["work", "training", "run"], color: "#d4483b", mutePush: true }
+    { id: "vacation", name: "Urlaub", icon: "sun", hides: ["work"], color: "#30b0c7" },
+    { id: "school", name: "Berufsschule", icon: "cap", hides: ["work"], color: "#5856d6" },
+    { id: "sick", name: "Krank", icon: "thermo", hides: ["work", "training", "run"], color: "#ff3b30", mutePush: true }
   ];
   const absenceKind = (id) => ABSENCES.find((a) => a.id === id) || ABSENCES[0];
 
