@@ -472,7 +472,7 @@
           <div class="exercise-block">
             <h4><input class="input" data-name="${ei}" value="${esc(ex.name)}" list="exerciseNames" placeholder="Übung" style="font-weight:650;background:none;padding:0;min-height:0;font-size:17px">
               <button type="button" class="btn btn--ghost btn--sm" data-del-ex="${ei}">Entfernen</button></h4>
-            <p class="last-time">${last ? `Letztes Mal (${last.date === s.date ? "heute" : fmtShort(last.date)}): ${last.sets.map(fmtSet).join(" · ")}` : "Erstes Mal"}</p>
+            <p class="last-time">${last ? `Letztes Mal (${last.date === s.date ? "heute" : fmtShort(last.date)}): ${last.sets.map((x) => fmtSet(x).replace(/ /g, "\u00a0")).join(" · ")}` : "Erstes Mal"}</p>
             <table class="set-table"><thead><tr><th>#</th><th>Gewicht</th><th>Wdh.</th><th>Pause</th><th></th></tr></thead><tbody>${setRows(ex, ei)}</tbody></table>
             <button type="button" class="btn btn--ghost btn--sm" data-add-set="${ei}">+ Satz</button>
           </div>`;

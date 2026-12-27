@@ -208,7 +208,7 @@
           <div class="section-head"><h2 class="section-title">Verlauf</h2>
             <div class="chip-row">${[[30, "30 T"], [90, "90 T"], [365, "1 Jahr"], [3650, "Alles"]].map(([d, l]) => `<button class="chip ${ui.range === d ? "is-active" : ""}" data-range="${d}">${l}</button>`).join("")}</div></div>
           <div class="card">${weightChart(shown)}
-            <p class="hint" style="margin-top:6px">Goldene Linie: Durchschnitt der letzten 7 Tage – glättet normale Tagesschwankungen.</p></div>
+            <p class="hint" style="margin-top:6px">Grüne Linie: Durchschnitt der letzten 7 Tage – glättet normale Tagesschwankungen.</p></div>
         </section>
 
         <section class="section">
