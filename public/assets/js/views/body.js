@@ -41,7 +41,7 @@
         const check = () => {
           const e = store.get("bodyweight", date.value);
           note.hidden = !e || e.id === entry.id;
-          if (!note.hidden) note.textContent = `An diesem Tag stehen schon ${kg(e.weight)} kg. Speichern ersetzt diesen Wert. Für ein weiteres Wiegen ein anderes Datum wählen.`;
+          if (!note.hidden) note.textContent = `An diesem Tag stehen schon ${kg(e.weight)} kg. Speichern ersetzt diesen Wert. Für einen weiteren Eintrag ein anderes Datum wählen.`;
         };
         date.addEventListener("input", check);
         date.addEventListener("change", check);

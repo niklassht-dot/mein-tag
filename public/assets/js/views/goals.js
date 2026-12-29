@@ -25,13 +25,13 @@
     if (g.link && g.link.type === "weight") {
       const w = M.weightGoalInfo(g, store.data());
       const sign = w.down ? "−" : "+";
-      if (w.pending) return `${w.relative ? `${sign}0 / ${sign}${num(w.value)} kg` : `Ziel ${num(w.value)} kg`}<br><span style="opacity:.8">Startet mit deinem nächsten Wiegen, das wird dein Ausgangsgewicht</span>`;
+      if (w.pending) return `${w.relative ? `${sign}0 / ${sign}${num(w.value)} kg` : `Ziel ${num(w.value)} kg`}<br><span style="opacity:.8">Startet, sobald du dein Gewicht einträgst. Der erste Eintrag ist dein Ausgangsgewicht</span>`;
       const left = Math.abs(w.target - w.current);
       if (w.relative) {
         const done = Math.round((w.current - w.start) * 10) / 10;
         return `${done > 0 ? "+" : done < 0 ? "−" : w.down ? "−" : "+"}${num(Math.abs(done))} / ${sign}${num(w.value)} kg<br><span style="opacity:.8">Ausgangsgewicht ${num(w.start)} kg · jetzt ${num(w.current)} kg · Ziel ${num(w.target)} kg</span>`;
       }
-      return `${num(w.current)} / ${num(w.target)} kg<br><span style="opacity:.8">Start ${num(w.start)} kg${w.progress >= 100 ? " · erreicht" : ` · noch ${num(left)} kg`}${w.date ? ` · gewogen ${esc(App.relDay(w.date))}` : ""}</span>`;
+      return `${num(w.current)} / ${num(w.target)} kg<br><span style="opacity:.8">Start ${num(w.start)} kg${w.progress >= 100 ? " · erreicht" : ` · noch ${num(left)} kg`}${w.date ? ` · eingetragen ${esc(App.relDay(w.date))}` : ""}</span>`;
     }
     if (g.link && g.link.type === "exercise") {
       const info = M.exerciseGoalInfo(g, store.data());
@@ -87,8 +87,8 @@
           <label class="field"><span>Wiederholungen</span><input class="input" name="reps" type="number" min="1" data-number value="${esc(link.reps || 8)}"></label>
           <datalist id="goalEx">${exercises.map((e) => `<option value="${esc(e.name)}">`).join("")}</datalist>
         </div>
-        <label class="field" data-link="weight"><span>Startgewicht (kg)</span><input class="input" name="start" inputmode="decimal" data-number value="${esc(String(link.start || (link.startFrom ? "" : currentWeight()) || "").replace(".", ","))}" placeholder="Nächstes Wiegen"></label>
-        <p class="hint" data-link="weight">Startgewicht leer lassen, dann zählt dein nächstes Wiegen. Als Ziel dein Zielgewicht eintragen (z. B. 75) oder die Kilos, um die es geht (z. B. 6).</p>
+        <label class="field" data-link="weight"><span>Startgewicht (kg)</span><input class="input" name="start" inputmode="decimal" data-number value="${esc(String(link.start || (link.startFrom ? "" : currentWeight()) || "").replace(".", ","))}" placeholder="Nächster Eintrag"></label>
+        <p class="hint" data-link="weight">Startgewicht leer lassen, dann zählt dein nächster Gewichtseintrag. Als Ziel dein Zielgewicht eintragen (z. B. 75) oder die Kilos, um die es geht (z. B. 6).</p>
         <label class="field" data-link="runs"><span>Kilometer zählen ab</span><input class="input" type="date" name="since" value="${esc(link.since || today().slice(0, 4) + "-01-01")}"></label>
         <div class="field-row field-row--3">
           <label class="field" data-link="manual"><span>Aktuell</span><input class="input" name="currentValue" inputmode="decimal" data-number value="${esc(g.currentValue ?? 0)}"></label>

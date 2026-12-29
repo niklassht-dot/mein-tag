@@ -658,16 +658,16 @@
   /**
    * Gewichtsziel: aktuelles Gewicht aus dem Verlauf, Fortschritt vom Startgewicht zum Zielgewicht.
    * Zielwert unter 35 = „so viele Kilo zu- bzw. abnehmen“. Klappt in beide Richtungen.
-   * link.start = festes Startgewicht, link.startFrom = das erste Wiegen ab diesem Tag ist das Startgewicht.
-   * link.setAt = wann das Ziel gesetzt wurde: Danach nachgetragene Tage (bis 14 Tage zurück) zählen mit.
+   * link.start = festes Startgewicht, link.startFrom = der erste Gewichtseintrag ab diesem Tag ist das Startgewicht.
+   * link.setAt = wann das Ziel gesetzt wurde: Danach eingetragene oder geänderte Tage (bis 60 Tage zurück) zählen mit.
    */
   function weightGoalInfo(goal, data) {
     const link = goal.link || {};
     const list = (data.bodyweight || []).filter((b) => Number(b.weight) > 0).sort((a, b) => a.date.localeCompare(b.date));
     const fixed = Number(link.start) || 0;
     const from = !fixed && link.startFrom ? list.filter((b) => b.date >= link.startFrom
-      || (link.setAt && String(b.createdAt || "") >= link.setAt && b.date >= addDays(link.startFrom, -14))) : list;
-    const pending = !fixed && Boolean(link.startFrom) && !from.length; // wartet auf das erste Wiegen
+      || (link.setAt && String(b.updatedAt || b.createdAt || "") >= link.setAt && b.date >= addDays(link.startFrom, -60))) : list;
+    const pending = !fixed && Boolean(link.startFrom) && !from.length; // wartet auf den ersten Eintrag
     const start = pending ? 0 : fixed || (from.length ? Number(from[0].weight) : 0);
     const current = list.length ? Number(list[list.length - 1].weight) : start;
     const value = Number(goal.targetValue) || 0;
