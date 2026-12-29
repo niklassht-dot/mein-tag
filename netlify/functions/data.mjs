@@ -81,11 +81,25 @@ async function seedGainGoalOnce() {
   await s.setJSON("seeded-gain-goal-v1", { at: now });
 }
 
+/* Einmalig: Zeitpunkt am Ziel nachtragen, damit danach nachgetragene Tage als Ausgangsgewicht zählen. */
+async function patchGainGoalOnce() {
+  const s = systemStore();
+  if (await s.get("patched-gain-goal-v1", { type: "json" })) return;
+  const mark = await s.get("seeded-gain-goal-v1", { type: "json" });
+  if (!mark) return;
+  await mutateCollection("goals", (items) => {
+    const goal = Object.values(items).find((g) => g.link && g.link.type === "weight" && g.link.startFrom && !g.link.setAt);
+    if (goal) items[goal.id] = { ...goal, link: { ...goal.link, setAt: mark.at }, updatedAt: new Date().toISOString() };
+  });
+  await s.setJSON("patched-gain-goal-v1", { at: new Date().toISOString() });
+}
+
 async function seedOnce() {
   if (!isOwner()) return; // Startdaten (Routine, Projekte) nur für den Besitzer
   await seedRoutineOnce();
   await seedWeighingOnce();
   await seedGainGoalOnce();
+  await patchGainGoalOnce();
   const s = systemStore();
   if (await s.get("seeded", { type: "json" })) return;
   const write = await s.setJSON("seeded", { at: new Date().toISOString() }, { onlyIfNew: true });

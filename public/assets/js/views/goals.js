@@ -121,7 +121,7 @@
         if (d.linkType === "exercise") { newLink.exercise = d.exercise; newLink.reps = Number(d.reps) || 1; }
         if (d.linkType === "weight") {
           if (Number(d.start) > 0) newLink.start = Number(d.start);
-          else newLink.startFrom = link.startFrom || today();
+          else { newLink.startFrom = link.startFrom || today(); newLink.setAt = link.startFrom ? link.setAt || "" : new Date().toISOString(); }
         }
         if (d.linkType === "runs") newLink.since = d.since;
         await store.upsert("goals", {

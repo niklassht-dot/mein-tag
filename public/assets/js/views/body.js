@@ -33,7 +33,20 @@
           <label class="field"><span>Datum</span><input class="input" type="date" name="date" value="${esc(entry.date || today())}"></label>
           <label class="field"><span>Gewicht (kg)</span><input class="input" inputmode="decimal" name="weight" value="${entry.weight ? esc(String(entry.weight).replace(".", ",")) : ""}" placeholder="${last ? kg(last) : "z. B. 82,4"}" autofocus></label>
         </div>
+        <p class="hint" data-same-day hidden></p>
         <p class="hint">Am besten morgens nüchtern wiegen. Das aktuelle Gewicht fließt auch in dein Gewichtsziel und die Trainings-Ränge ein.</p>`,
+      onMount(el) {
+        // Pro Tag gibt es genau einen Eintrag – vor dem Überschreiben sichtbar machen
+        const date = $('[name="date"]', el), note = $("[data-same-day]", el);
+        const check = () => {
+          const e = store.get("bodyweight", date.value);
+          note.hidden = !e || e.id === entry.id;
+          if (!note.hidden) note.textContent = `An diesem Tag stehen schon ${kg(e.weight)} kg. Speichern ersetzt diesen Wert. Für ein weiteres Wiegen ein anderes Datum wählen.`;
+        };
+        date.addEventListener("input", check);
+        date.addEventListener("change", check);
+        check();
+      },
       async onSubmit(d) {
         const w = Number(String(d.weight).replace(",", "."));
         if (!(w > 30 && w < 300) || !d.date) { App.toast("Bitte ein gültiges Gewicht eingeben.", true); return false; }
@@ -48,7 +61,7 @@
       onDelete: isNew ? null : () => store.remove("bodyweight", entry.id)
     });
   };
-  actions.weight = () => App.openWeightSheet(store.get("bodyweight", today()) || {});
+  actions.weight = () => App.openWeightSheet();
 
   /* ---------- Foto hinzufügen ---------- */
 
@@ -254,9 +267,9 @@
     mount(root, params, query) {
       if (query.get("eintragen")) { // aus der Push-Nachricht „Wiegen“
         history.replaceState(null, "", "#/koerper");
-        App.openWeightSheet(store.get("bodyweight", today()) || {});
+        App.openWeightSheet();
       }
-      $("[data-add-weight]", root).onclick = () => App.openWeightSheet(store.get("bodyweight", today()) || {});
+      $("[data-add-weight]", root).onclick = () => App.openWeightSheet();
       $("[data-add-photo]", root).onclick = () => App.openPhotoSheet();
       $$("[data-range]", root).forEach((b) => b.onclick = () => { ui.range = Number(b.dataset.range); App.render(); });
       $$("[data-pose]", root).forEach((b) => b.onclick = () => { ui.pose = b.dataset.pose; ui.compareA = ui.compareB = ""; App.render(); });
