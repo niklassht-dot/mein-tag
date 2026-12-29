@@ -13,13 +13,13 @@ Im Mittelpunkt stehen drei Dinge: **Training**, **Termine** und **To-dos**.
   - To-dos von heute, überfällige und die ohne Datum, mit Schnelleingabe
   - Lead-Follow-ups klein und aufklappbar ganz unten (nur dein Zugang)
 - **Kalender:** Termine, Arbeitszeiten und Gym, auch **wiederkehrend** (wöchentlich an bestimmten Tagen oder täglich, optional mit Enddatum). Einzelne Tage lassen sich auslassen. Dazu To-dos und Lead-Follow-ups.
-- **To-dos:** optional mit Datum, Tags mit eigenen Farben, eigene Push-Uhrzeiten
+- **To-dos:** optional mit Datum, wiederkehrend (täglich, wöchentlich, monatlich; Abhaken schiebt auf die nächste Fälligkeit), „Wiegen“ öffnet beim Abhaken die Gewichtseingabe, Tags mit eigenen Farben, eigene Push-Uhrzeiten
 - **Training:**
   - Trainingspläne anlegen und Trainings als Logbuch dokumentieren
   - **Timer:** Gesamtzeit ab dem Start, nach jedem Satz ein Pausen-Timer, beides auch in der Dynamic Island
   - Kraftfortschritt pro Woche in % und (ab 01.01.2027) seit Jahresbeginn: Nullpunkt ist je Übung das erste Training des Jahres, Übungen über die Zeit vergleichen
   - **Rangsystem** Bronze → Silber → Gold → Platin → Diamant → Champion mit Körperabbildung in Rangfarben. Verglichen werden die Übungen aus den eigenen Trainingsplänen; die Vergleichsübung lässt sich je Übung ändern (Werte angelehnt an strengthlevel.com)
-- Unter „Mehr“: **Körper** (Gewicht, Fortschrittsfotos), **Ziele** (wachsen mit einer Übung mit), **Tagebuch** und **Ideen**
+- Unter „Mehr“: **Körper** (Gewicht, Fortschrittsfotos), **Ziele** (wachsen mit dem Körpergewicht oder einer Übung mit), **Tagebuch** und **Ideen**
 
 Navigiert wird über die Tab-Leiste unten und die **Dynamic Island** oben (alle Bereiche, Push, Zugänge).
 

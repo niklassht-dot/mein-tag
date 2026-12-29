@@ -41,6 +41,7 @@
     lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     pause: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
     sliders: '<path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
     chevronDown: '<path d="m6 9 6 6 6-6"/>',
     chevronLeft: '<path d="m15 18-6-6 6-6"/>',
@@ -860,7 +861,10 @@
       items.push({ kind: e.type, time: e.spanDays && e.spanDay > 1 ? "" : e.start || "", end: e.spanDays && e.spanDay < e.spanDays ? "" : e.end || "", title: e.title, sub: [span, e.location, e.department, M.repeatLabel(e)].filter(Boolean).join(" · "), ref: e, date, done: e.done || autoDone, autoDone: autoDone && !e.done });
     });
     store.all("sessions").filter((s) => s.date === date && !s.active).forEach((s) => items.push({ kind: "session", time: "", title: s.name || "Training", sub: `${(s.exercises || []).length} Übungen`, ref: s }));
-    store.all("todos").filter((t) => t.date === date).forEach((t) => items.push({ kind: "todo", time: "", title: t.title, sub: "", ref: t, done: t.completed }));
+    store.all("todos").filter((t) => M.todoOn(t, date)).forEach((t) => {
+      const rep = M.isRepeating(t);
+      items.push({ kind: "todo", time: "", title: t.title, sub: rep ? M.repeatLabel(t) : "", ref: t, date, done: rep ? (t.doneDates || []).includes(date) : t.completed });
+    });
     followups.filter((f) => f.date === date).forEach((f) => items.push({ kind: "followup", time: "", title: `${f.kind === "call" ? "Anrufen" : "Follow-up"}: ${f.company}`, sub: f.phone, ref: f }));
     return items.sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
   }

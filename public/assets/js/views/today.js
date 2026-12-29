@@ -194,6 +194,7 @@
     const dated = all.filter((t) => t.date === date || (isToday && t.date && t.date < date))
       .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
     const doneHere = store.all("todos").filter((t) => t.completed && t.date === date);
+    const doneRepeat = store.all("todos").filter((t) => M.isRepeating(t) && !t.completed).map((t) => ({ t, occ: (t.doneDates || []).includes(date) ? date : isToday && t.lastDoneOn === date ? t.lastDoneFor : "" })).filter((x) => x.occ);
     const undated = all.filter((t) => !t.date);
     const later = all.filter((t) => t.date && t.date > date).length;
     return `
@@ -206,9 +207,9 @@
           <input class="input" name="title" placeholder="Neues To-do" aria-label="Neues To-do" autocomplete="off">
           <button class="btn btn--soft btn--sm" type="submit" aria-label="Hinzufügen">${icon("plus", 16)}</button>
         </form>
-        ${dated.length || doneHere.length ? `<ul class="list">${dated.map(App.todoRowHTML).join("")}${doneHere.map(App.todoRowHTML).join("")}</ul>` : ""}
-        ${undated.length ? `<p class="list-label">Ohne Datum</p><ul class="list">${undated.slice(0, 5).map(App.todoRowHTML).join("")}</ul>${undated.length > 5 ? `<a class="more-link" href="#/todos">+ ${undated.length - 5} weitere</a>` : ""}` : ""}
-        ${!dated.length && !undated.length && !doneHere.length ? `<p class="empty">Nichts offen${later ? ` · ${later} später` : ""}</p>` : ""}
+        ${dated.length || doneHere.length || doneRepeat.length ? `<ul class="list">${dated.map((t) => App.todoRowHTML(t)).join("")}${doneHere.map((t) => App.todoRowHTML(t)).join("")}${doneRepeat.map((x) => App.todoDoneRowHTML(x.t, x.occ)).join("")}</ul>` : ""}
+        ${undated.length ? `<p class="list-label">Ohne Datum</p><ul class="list">${undated.slice(0, 5).map((t) => App.todoRowHTML(t)).join("")}</ul>${undated.length > 5 ? `<a class="more-link" href="#/todos">+ ${undated.length - 5} weitere</a>` : ""}` : ""}
+        ${!dated.length && !undated.length && !doneHere.length && !doneRepeat.length ? `<p class="empty">Nichts offen${later ? ` · ${later} später` : ""}</p>` : ""}
       </section>`;
   }
 

@@ -8,7 +8,7 @@
 
 import { randomUUID } from "node:crypto";
 import {
-  json, requirePin, readBody, COLLECTIONS, readAll, mutateCollection, systemStore, isOwner
+  json, requirePin, readBody, COLLECTIONS, readAll, readCollection, mutateCollection, systemStore, isOwner
 } from "../shared/core.mjs";
 
 const MAX_ITEM_BYTES = 4 * 1024 * 1024; // Zeichnungen können groß sein
@@ -41,9 +41,44 @@ async function seedRoutineOnce() {
   });
 }
 
+/* Einmalig (nur Besitzer): To-do „Wiegen“ jeden Sonntag und Verknüpfung des Zunehm-Ziels
+   mit dem Gewichtsverlauf. Beides ist danach frei änder- und löschbar. */
+async function seedWeighingOnce() {
+  const s = systemStore();
+  if (await s.get("seeded-weighing-v1", { type: "json" })) return;
+  const now = new Date().toISOString();
+  const todayDE = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+  const d = new Date(`${todayDE}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7)); // nächster Sonntag (heute, falls Sonntag)
+  const id = "weigh-weekly";
+  await mutateCollection("todos", (items) => {
+    if (items[id]) return;
+    items[id] = { id, title: "Wiegen auf nüchternen Magen", date: d.toISOString().slice(0, 10), completed: false, tagId: "", repeat: "weekly", weekdays: [7], monthDay: 0, doneDates: [], action: "weight", remind: "time", remindTime: "08:00", createdAt: now, updatedAt: now };
+  });
+
+  const values = async (name) => Object.values((await readCollection(name)).doc.items || {});
+  const weights = (await values("bodyweight")).filter((b) => Number(b.weight) > 0).sort((a, b) => a.date.localeCompare(b.date));
+  const profile = (await values("settings")).find((x) => x.id === "profile") || {};
+  let linked = "";
+  await mutateCollection("goals", (items) => {
+    const free = Object.values(items).filter((g) => !g.link || !g.link.type || g.link.type === "manual");
+    const goal = free.find((g) => /zunehm|zuzunehm|zugenommen/i.test(g.title || ""))
+      || free.find((g) => /gewicht|wiegen|masse|bulk/i.test(g.title || "") && !/heben|drück|kreuz|beug/i.test(g.title || ""));
+    if (!goal) return;
+    const created = String(goal.createdAt || "").slice(0, 10);
+    const before = weights.filter((w) => w.date <= created);
+    const manual = Number(goal.currentValue);
+    const start = Number((before[before.length - 1] || weights[0] || {}).weight) || Number(profile.bodyweight) || (manual >= 35 ? manual : 0);
+    items[goal.id] = { ...goal, unit: goal.unit || "kg", link: { type: "weight", start }, updatedAt: now };
+    linked = goal.id;
+  });
+  await s.setJSON("seeded-weighing-v1", { at: now, linked });
+}
+
 async function seedOnce() {
   if (!isOwner()) return; // Startdaten (Routine, Projekte) nur für den Besitzer
   await seedRoutineOnce();
+  await seedWeighingOnce();
   const s = systemStore();
   if (await s.get("seeded", { type: "json" })) return;
   const write = await s.setJSON("seeded", { at: new Date().toISOString() }, { onlyIfNew: true });

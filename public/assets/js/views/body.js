@@ -23,7 +23,7 @@
 
   /* ---------- Gewicht eintragen ---------- */
 
-  App.openWeightSheet = function (entry = {}) {
+  App.openWeightSheet = function (entry = {}, todoId = "") {
     const isNew = !entry.id;
     const last = App.currentBodyweight();
     sheet({
@@ -33,13 +33,16 @@
           <label class="field"><span>Datum</span><input class="input" type="date" name="date" value="${esc(entry.date || today())}"></label>
           <label class="field"><span>Gewicht (kg)</span><input class="input" inputmode="decimal" name="weight" value="${entry.weight ? esc(String(entry.weight).replace(".", ",")) : ""}" placeholder="${last ? kg(last) : "z. B. 82,4"}" autofocus></label>
         </div>
-        <p class="hint">Am besten morgens nach dem Aufstehen wiegen. Das aktuelle Gewicht fließt auch in die Trainings-Ränge ein.</p>`,
+        <p class="hint">Am besten morgens nüchtern wiegen. Das aktuelle Gewicht fließt auch in dein Gewichtsziel und die Trainings-Ränge ein.</p>`,
       async onSubmit(d) {
         const w = Number(String(d.weight).replace(",", "."));
         if (!(w > 30 && w < 300) || !d.date) { App.toast("Bitte ein gültiges Gewicht eingeben.", true); return false; }
         if (!isNew && entry.id !== d.date) await store.remove("bodyweight", entry.id);
         await store.upsert("bodyweight", { id: d.date, date: d.date, weight: w });
-        App.toast("Gewicht gespeichert");
+        await App.weightLogged(d.date, todoId);
+        const goal = store.all("goals").find((g) => g.link && g.link.type === "weight");
+        App.toast(goal ? `Gewicht gespeichert, Ziel bei ${M.goalProgress(goal, store.data()).progress} %` : "Gewicht gespeichert");
+        App.render(true);
       },
       onDelete: isNew ? null : () => store.remove("bodyweight", entry.id)
     });
@@ -247,7 +250,11 @@
           }).join("") || `<li class="empty">Noch keine Einträge.</li>`}</ul></div>
         </section>`;
     },
-    mount(root) {
+    mount(root, params, query) {
+      if (query.get("eintragen")) { // aus der Push-Nachricht „Wiegen“
+        history.replaceState(null, "", "#/koerper");
+        App.openWeightSheet(store.get("bodyweight", today()) || {});
+      }
       $("[data-add-weight]", root).onclick = () => App.openWeightSheet(store.get("bodyweight", today()) || {});
       $("[data-add-photo]", root).onclick = () => App.openPhotoSheet();
       $$("[data-range]", root).forEach((b) => b.onclick = () => { ui.range = Number(b.dataset.range); App.render(); });

@@ -201,7 +201,7 @@
 
   /** Häkchen: Ereignis für diesen Tag erledigt bzw. To-do erledigt. */
   App.toggleItem = function (it) {
-    if (it.kind === "todo") return App.toggleTodo(it.ref);
+    if (it.kind === "todo") return App.toggleTodo(it.ref, it.date);
     if (it.autoDone) { App.toast("Automatisch erledigt – es wurde schon eingetragen."); return; }
     return App.toggleEventDone(it.ref, it.date);
   };

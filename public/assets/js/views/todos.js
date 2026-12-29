@@ -1,12 +1,14 @@
 /* ==========================================================
    To-dos mit selbst erstellten Tags (Name + Farbe)
-   Todo { id, title, date, completed, tagId, remind: 'digest'|'time'|'off', remindTime }
+   Todo { id, title, date, completed, tagId, remind: 'digest'|'time'|'off', remindTime,
+          repeat: 'none'|'daily'|'weekly'|'monthly', weekdays, action: ''|'weight' }
    Tag  { id, name, color }
    ========================================================== */
 
 (function () {
   "use strict";
   const { esc, store, sheet, route, actions, today, relDay } = App;
+  const M = window.LifeModel;
 
   /* ---------- Erinnerungs-Einstellungen ---------- */
   const profile = () => store.get("settings", "profile") || {};
@@ -15,7 +17,11 @@
   App.todoDigestTime = digestTime;
 
   /** Kurzbeschreibung, wann für dieses To-do eine Push-Nachricht kommt. */
-  function remindText(mode, time, date) {
+  function remindText(mode, time, date, repeats) {
+    if (repeats && mode !== "off") {
+      if (mode === "time") return time ? `Eigene Push-Nachricht um ${time} Uhr an jedem Tag, an dem es fällig ist.` : "Bitte eine Uhrzeit wählen.";
+      if (digestOn()) return `In der Sammel-Erinnerung um ${digestTime()} Uhr an jedem Tag, an dem es fällig ist.`;
+    }
     if (mode === "off") return "Keine Push-Benachrichtigung für dieses To-do.";
     if (mode === "time") {
       if (!time) return "Bitte eine Uhrzeit wählen.";
@@ -64,6 +70,12 @@
           <button type="button" class="chip" data-quick-date="${LifeModel.addDays(today(), 1)}">Morgen</button>
           <button type="button" class="chip" data-quick-date="">Ohne Datum</button>
         </div>
+        <label class="field"><span>Wiederholen</span>
+          <select class="select" name="repeat">${[["none", "Nie"], ["daily", "Täglich"], ["weekly", "Wöchentlich"], ["monthly", "Monatlich"]].map(([v, l]) => `<option value="${v}" ${v === (todo.repeat || "none") ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <div class="chip-row" data-weekdays style="margin-top:-4px">
+          ${M.WEEKDAY_SHORT.map((d, i) => { const on = (todo.weekdays || []).map(Number).includes(i + 1); return `<label class="chip ${on ? "is-active" : ""}"><input type="checkbox" hidden name="wd${i + 1}" ${on ? "checked" : ""}>${d}</label>`; }).join("")}
+        </div>
+        <label class="check" data-action-wrap><input type="checkbox" name="weigh" ${todo.action === "weight" ? "checked" : ""}> Beim Abhaken Gewicht eintragen</label>
         <div class="field-row" style="grid-template-columns:minmax(0,1fr) 120px;align-items:end">
           <label class="field"><span>Push-Erinnerung</span>
             <select class="select" name="remind">
@@ -84,10 +96,25 @@
         const remindSel = el.querySelector('[name="remind"]');
         const timeInput = el.querySelector('[name="remindTime"]');
         const timeWrap = el.querySelector("[data-remind-time-wrap]");
+        const repeatSel = el.querySelector('[name="repeat"]');
+        repeatSel.addEventListener("change", () => {
+          // Wöchentlich: Wochentag des Datums vorauswählen
+          const boxes = [...el.querySelectorAll("[data-weekdays] input")];
+          if (repeatSel.value === "weekly" && !boxes.some((b) => b.checked)) boxes[M.isoWeekday(dateInput.value || today()) - 1].checked = true;
+          sync();
+        });
+        el.querySelectorAll("[data-weekdays] input").forEach((c) => c.addEventListener("change", () => sync()));
+        el.querySelector('[name="title"]').addEventListener("input", () => sync());
         const sync = () => {
           timeWrap.style.visibility = remindSel.value === "time" ? "visible" : "hidden";
           if (remindSel.value === "time" && !timeInput.value) timeInput.value = "09:00";
-          hint.textContent = remindText(remindSel.value, timeInput.value, dateInput.value);
+          hint.textContent = remindText(remindSel.value, timeInput.value, dateInput.value, repeatSel.value !== "none");
+          const wd = el.querySelector("[data-weekdays]");
+          wd.hidden = repeatSel.value !== "weekly";
+          wd.style.display = wd.hidden ? "none" : "";
+          el.querySelectorAll("[data-weekdays] input").forEach((c) => c.parentNode.classList.toggle("is-active", c.checked));
+          const titleInput = el.querySelector('[name="title"]');
+          el.querySelector("[data-action-wrap]").style.display = todo.action === "weight" || /wieg|gewicht/i.test(titleInput.value) ? "" : "none";
           el.querySelectorAll("[data-quick-date]").forEach((c) => c.classList.toggle("is-active", c.dataset.quickDate === dateInput.value));
         };
         el.querySelectorAll("[data-quick-date]").forEach((c) => c.addEventListener("click", () => { dateInput.value = c.dataset.quickDate; sync(); }));
@@ -100,13 +127,55 @@
       async onSubmit(data) {
         if (!data.title) { App.toast("Bitte eine Aufgabe eingeben.", true); return false; }
         if (data.remind === "time" && !data.remindTime) { App.toast("Bitte eine Uhrzeit für die Erinnerung wählen.", true); return false; }
-        await store.upsert("todos", { ...todo, title: data.title, date: data.date || "", tagId: data.tagId, remind: data.remind || "digest", remindTime: data.remind === "time" ? data.remindTime : "", completed: isNew ? false : data.completed });
+        const rep = { repeat: data.repeat || "none", weekdays: [], monthDay: 0 };
+        let date = data.date || "";
+        if (rep.repeat !== "none") {
+          if (rep.repeat === "weekly") {
+            rep.weekdays = [1, 2, 3, 4, 5, 6, 7].filter((n) => data[`wd${n}`]);
+            if (!rep.weekdays.length) { App.toast("Bitte mindestens einen Wochentag wählen.", true); return false; }
+          }
+          date = date || today();
+          if (rep.repeat === "monthly") rep.monthDay = todo.repeat === "monthly" && todo.date === date && todo.monthDay ? todo.monthDay : Number(date.slice(8));
+          date = M.firstTodoDate(rep, date);
+          if (!isNew && data.completed) { // „Erledigt“ im Formular = diese Fälligkeit abhaken
+            const { completed, ...rest } = todo;
+            await store.upsert("todos", M.completeRepeating({ ...rest, ...rep, title: data.title, date, tagId: data.tagId, remind: data.remind || "digest", remindTime: data.remind === "time" ? data.remindTime : "", action: data.weigh ? "weight" : "" }, today()));
+            return;
+          }
+        }
+        await store.upsert("todos", { ...todo, ...rep, action: data.weigh ? "weight" : "", title: data.title, date, tagId: data.tagId, remind: data.remind || "digest", remindTime: data.remind === "time" ? data.remindTime : "", completed: isNew ? false : data.completed });
       },
       onDelete: isNew ? null : () => store.remove("todos", todo.id)
     });
   };
 
-  App.toggleTodo = (todo) => store.upsert("todos", { ...todo, completed: !todo.completed, completedOn: !todo.completed ? today() : "" });
+  /** To-do erledigen (wiederkehrend: weiter zur nächsten Fälligkeit). */
+  async function completeTodo(todo, quiet) {
+    if (!M.isRepeating(todo)) return store.upsert("todos", { ...todo, completed: true, completedOn: today() });
+    const next = M.completeRepeating(todo, today());
+    if (!quiet) App.toast(`Erledigt, wieder am ${relDay(next.date)}`);
+    return store.upsert("todos", next);
+  }
+
+  /** occ = Fälligkeit, um die es geht (bei wiederkehrenden To-dos im Kalender). */
+  App.toggleTodo = async (todo, occ) => {
+    if (todo.completed) return store.upsert("todos", { ...todo, completed: false, completedOn: "" });
+    if (M.isRepeating(todo) && occ) {
+      if ((todo.doneDates || []).includes(occ)) return store.upsert("todos", M.undoRepeating(todo, occ));
+      if (todo.date && occ > todo.date) return App.toast(`Zuerst ist ${relDay(todo.date)} dran.`, true);
+    }
+    if (todo.action === "weight") {
+      const e = store.get("bodyweight", today());
+      if (!e) return App.openWeightSheet({}, todo.id);
+    }
+    return completeTodo(todo);
+  };
+
+  /** Gewicht eingetragen → fällige Wiege-To-dos sind damit erledigt. */
+  App.weightLogged = async (date, todoId) => {
+    const due = store.all("todos").filter((t) => t.action === "weight" && !t.completed && (t.id === todoId || (t.date ? t.date <= date : date === today())));
+    for (const t of due) await completeTodo(t, true);
+  };
 
   actions.todo = () => App.openTodoSheet();
 
@@ -156,14 +225,19 @@
 
   /* ---------- Liste ---------- */
 
-  App.todoRowHTML = function (t) {
+  /** Heute bzw. an einem Tag erledigte Fälligkeit eines wiederkehrenden To-dos. */
+  App.todoDoneRowHTML = (t, occ) => App.todoRowHTML({ ...t, completed: true, date: occ }, occ);
+
+  App.todoRowHTML = function (t, occ) {
+    const occAttr = typeof occ === "string" ? ` data-occ="${occ}"` : "";
+    const rep = M.isRepeating(t) ? M.repeatLabel({ ...t, date: t.date || today() }) : "";
     const tag = t.tagId ? store.get("tags", t.tagId) : null;
     const overdue = !t.completed && t.date && t.date < today();
     return `<li class="row ${t.completed ? "is-done" : ""}" data-todo="${t.id}">
-      <button type="button" class="tick" role="checkbox" aria-checked="${Boolean(t.completed)}" data-tick="${t.id}" aria-label="Erledigt"></button>
+      <button type="button" class="tick" role="checkbox" aria-checked="${Boolean(t.completed)}" data-tick="${t.id}"${occAttr} aria-label="Erledigt"></button>
       <div class="row-main row--click" data-edit-todo="${t.id}">
         <div class="row-title">${esc(t.title)}</div>
-        ${tag ? `<div class="row-sub"><span class="tag-dot" style="background:${esc(tag.color)};display:inline-block;vertical-align:-1px"></span> ${esc(tag.name)}</div>` : ""}
+        ${tag || rep ? `<div class="row-sub">${rep ? `${App.icon("repeat", 12)} ${esc(rep)}` : ""}${tag ? `${rep ? " · " : ""}<span class="tag-dot" style="background:${esc(tag.color)};display:inline-block;vertical-align:-1px"></span> ${esc(tag.name)}` : ""}</div>` : ""}
       </div>
       ${!t.completed && t.remind === "time" && t.remindTime ? `<span class="pill" title="Eigene Push-Erinnerung">${App.icon("bell", 12)}${esc(t.remindTime)}</span>` : ""}
       ${!t.completed && t.remind === "off" ? `<span class="pill" title="Keine Push-Erinnerung">${App.icon("bellOff", 12)}</span>` : ""}
@@ -175,7 +249,7 @@
     root.querySelectorAll("[data-tick]").forEach((b) => b.addEventListener("click", (e) => {
       e.stopPropagation();
       const t = store.get("todos", b.dataset.tick);
-      if (t) App.toggleTodo(t);
+      if (t) App.toggleTodo(t, b.dataset.occ);
     }));
     root.querySelectorAll("[data-edit-todo]").forEach((r) => r.addEventListener("click", () => {
       const t = store.get("todos", r.dataset.editTodo);
@@ -201,7 +275,7 @@
             <div class="card-head"><div class="card-title" style="display:flex;align-items:center;gap:8px">
               ${g.tag ? `<span class="tag-dot" style="background:${esc(g.tag.color)}"></span>${esc(g.tag.name)}` : "Ohne Tag"}</div>
               <span class="muted small">${g.items.length}</span></div>
-            <ul class="list">${g.items.sort(byDate).map(App.todoRowHTML).join("")}</ul>
+            <ul class="list">${g.items.sort(byDate).map((t) => App.todoRowHTML(t)).join("")}</ul>
           </section>`).join("") || `<div class="card"><p class="empty">Keine To-dos.</p></div>`;
       } else {
         const dated = list.filter((t) => t.date).sort(byDate);
@@ -210,7 +284,7 @@
           <section class="card" style="margin-bottom:14px">
             <div class="card-head"><div class="card-title">${title}</div><span class="muted small">${items.length}</span></div>
             ${hint ? `<p class="muted small" style="margin:-4px 0 8px">${hint}</p>` : ""}
-            <ul class="list">${items.map(App.todoRowHTML).join("")}</ul>
+            <ul class="list">${items.map((t) => App.todoRowHTML(t)).join("")}</ul>
           </section>` : "";
         body = (block("Mit Datum", dated) + block("Ohne Datum", undated, ui.filter !== "done" && digestOn() ? `Kommt jeden Tag um ${digestTime()} Uhr in der Sammel-Erinnerung, bis es erledigt ist.` : ""))
           || `<div class="card"><p class="empty">Keine To-dos.</p></div>`;

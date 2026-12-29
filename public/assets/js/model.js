@@ -61,6 +61,12 @@
       const days = (ev.weekdays && ev.weekdays.length) ? ev.weekdays.map(Number) : [isoWeekday(ev.date)];
       return days.includes(isoWeekday(date));
     }
+    if (repeat === "monthly") {
+      // am gleichen Tag jeden Monat; in kürzeren Monaten am letzten Tag
+      const want = Number(ev.monthDay) || Number(ev.date.slice(8));
+      const last = new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0)).getUTCDate();
+      return Number(date.slice(8)) === Math.min(want, last);
+    }
     return false;
   }
 
@@ -123,9 +129,41 @@
     if (!ev || !ev.repeat || ev.repeat === "none") return "";
     const until = ev.until ? ` bis ${ev.until.slice(8)}.${ev.until.slice(5, 7)}.` : "";
     if (ev.repeat === "daily") return `täglich${until}`;
+    if (ev.repeat === "monthly") return `jeden Monat${until}`;
     const days = (ev.weekdays && ev.weekdays.length ? ev.weekdays : [isoWeekday(ev.date)]).map(Number).sort();
     if (days.join() === "1,2,3,4,5") return `Mo–Fr${until}`;
     return `jeden ${days.map((d) => WEEKDAY_SHORT[d - 1]).join(", ")}${until}`;
+  }
+
+  /* ---------------- Wiederkehrende To-dos ----------------
+     Todo { date = nächste Fälligkeit, repeat, weekdays, monthDay,
+            doneDates (erledigte Fälligkeiten), lastDoneOn, lastDoneFor }
+     Abhaken schiebt das Datum auf die nächste Fälligkeit. */
+
+  const isRepeating = (t) => Boolean(t && t.repeat && t.repeat !== "none");
+
+  /** Erste Fälligkeit ab (inklusive) einem Tag. */
+  function firstTodoDate(t, from) {
+    for (let i = 0, d = from; i < 400; i++, d = addDays(d, 1)) if (occursOn({ ...t, date: from }, d)) return d;
+    return from;
+  }
+
+  function completeRepeating(t, today) {
+    const occ = t.date || today;
+    const base = { ...t, monthDay: t.monthDay || Number(occ.slice(8)) };
+    return { ...t, monthDay: base.monthDay, completed: false, date: firstTodoDate(base, addDays(occ > today ? occ : today, 1)),
+      doneDates: [...(t.doneDates || []).filter((d) => d !== occ), occ].slice(-120), lastDoneOn: today, lastDoneFor: occ };
+  }
+
+  function undoRepeating(t, occ) {
+    return { ...t, date: !t.date || occ < t.date ? occ : t.date, doneDates: (t.doneDates || []).filter((d) => d !== occ),
+      ...(t.lastDoneFor === occ ? { lastDoneOn: "", lastDoneFor: "" } : {}) };
+  }
+
+  /** Steht das To-do an diesem Tag im Kalender? (offen oder erledigt) */
+  function todoOn(t, date) {
+    if (!isRepeating(t)) return t.date === date;
+    return t.date === date || (t.doneDates || []).includes(date) || (Boolean(t.date) && date > t.date && occursOn(t, date));
   }
 
   /* ---------------- Training ---------------- */
@@ -617,8 +655,27 @@
     return { current, best, found, minReps, bodyweight: bw };
   }
 
+  /**
+   * Gewichtsziel: aktuelles Gewicht aus dem Verlauf, Fortschritt vom Startgewicht zum Zielgewicht.
+   * Zielwert unter 35 = „so viele Kilo zu- bzw. abnehmen“. Klappt in beide Richtungen.
+   */
+  function weightGoalInfo(goal, data) {
+    const link = goal.link || {};
+    const list = (data.bodyweight || []).filter((b) => Number(b.weight) > 0).sort((a, b) => a.date.localeCompare(b.date));
+    const start = Number(link.start) || (list.length ? Number(list[0].weight) : 0);
+    const current = list.length ? Number(list[list.length - 1].weight) : start;
+    const value = Number(goal.targetValue) || 0;
+    const down = /abnehm|abspeck|verlier|runter/i.test(goal.title || "");
+    const target = value > 0 && value < 35 && start ? start + (down ? -value : value) : value;
+    const round = (n) => Math.round(n * 10) / 10;
+    let progress = 0;
+    if (start && target) progress = target === start ? (current === target ? 100 : 0) : ((current - start) / (target - start)) * 100;
+    return { start: round(start), current: round(current), target: round(target), progress: Math.round(Math.max(0, Math.min(100, progress))), date: list.length ? list[list.length - 1].date : "" };
+  }
+
   function goalCurrent(goal, data) {
     const link = goal.link || { type: "manual" };
+    if (link.type === "weight") return weightGoalInfo(goal, data).current;
     if (link.type === "exercise") return exerciseGoalInfo(goal, data).current;
     if (link.type === "projects") {
       return (data.projects || []).filter((p) => p.status === "Abgeschlossen").length;
@@ -632,6 +689,10 @@
 
   /** progress = (currentValue / targetValue) * 100 */
   function goalProgress(goal, data) {
+    if (goal.link && goal.link.type === "weight") {
+      const w = weightGoalInfo(goal, data);
+      return { current: w.current, target: w.target, progress: w.progress };
+    }
     const current = goalCurrent(goal, data);
     const target = Number(goal.targetValue) || 0;
     const progress = target > 0 ? Math.max(0, Math.min(100, (current / target) * 100)) : 0;
@@ -646,6 +707,7 @@
     MUSCLES, setPerformance, bestByExercise, weeklyStrengthProgress, yearStrengthProgress, exerciseHistory, knownExercises,
     levelFromXp, muscleProgress, enduranceProgress,
     parseDuration, formatDuration, pace,
+    isRepeating, firstTodoDate, completeRepeating, undoRepeating, todoOn, weightGoalInfo,
     goalCurrent, goalProgress, exerciseGoalInfo, runsMissingTime, RANK_MIN_KM
   };
 })(typeof window !== "undefined" ? window : globalThis);

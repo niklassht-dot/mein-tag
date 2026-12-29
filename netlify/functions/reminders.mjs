@@ -77,8 +77,8 @@ export function dueReminders({ entries, events, todos, settings }, now) {
     out.push({
       key: `todo:${t.id}:${today}:${t.remindTime}`,
       title: `To-do: ${t.title}`,
-      body: t.date ? "Heute fällig. Antippen zum Abhaken." : "Noch offen. Antippen zum Abhaken.",
-      url: "/#/todos",
+      body: t.action === "weight" ? "Antippen und Gewicht eintragen." : t.date ? "Heute fällig. Antippen zum Abhaken." : "Noch offen. Antippen zum Abhaken.",
+      url: t.action === "weight" ? "/#/koerper?eintragen=1" : "/#/todos",
       tag: `todo-${t.id}`
     });
   });

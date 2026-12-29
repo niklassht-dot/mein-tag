@@ -14,6 +14,7 @@
   const PROJECT_STATUS = ["Idee", "Aktiv", "Pausiert", "Abgeschlossen"];
   const LINKS = [
     { id: "manual", label: "Selbst eintragen" },
+    { id: "weight", label: "Körpergewicht" },
     { id: "exercise", label: "Training (Übung)" }
   ];
 
@@ -21,6 +22,11 @@
 
   function goalLine(g, gp) {
     const unit = g.unit ? ` ${esc(g.unit)}` : "";
+    if (g.link && g.link.type === "weight") {
+      const w = M.weightGoalInfo(g, store.data());
+      const left = Math.abs(w.target - w.current);
+      return `${num(w.current)} / ${num(w.target)} kg<br><span style="opacity:.8">Start ${num(w.start)} kg${w.progress >= 100 ? " · erreicht" : ` · noch ${num(left)} kg`}${w.date ? ` · gewogen ${esc(App.relDay(w.date))}` : ""}</span>`;
+    }
     if (g.link && g.link.type === "exercise") {
       const info = M.exerciseGoalInfo(g, store.data());
       let hint;
@@ -35,6 +41,8 @@
     }
     return `${num(gp.current)} / ${num(gp.target)}${unit}`;
   }
+
+  const currentWeight = () => App.currentBodyweight() || Number((store.get("settings", "profile") || {}).bodyweight) || 0;
 
   function daysLeft(deadline) {
     if (!deadline) return "";
@@ -73,6 +81,8 @@
           <label class="field"><span>Wiederholungen</span><input class="input" name="reps" type="number" min="1" data-number value="${esc(link.reps || 8)}"></label>
           <datalist id="goalEx">${exercises.map((e) => `<option value="${esc(e.name)}">`).join("")}</datalist>
         </div>
+        <label class="field" data-link="weight"><span>Startgewicht (kg)</span><input class="input" name="start" inputmode="decimal" data-number value="${esc(String(link.start || currentWeight() || "").replace(".", ","))}" placeholder="z. B. 66"></label>
+        <p class="hint" data-link="weight">Aktualisiert sich jedes Mal, wenn du dein Gewicht einträgst. Als Ziel dein Zielgewicht eintragen.</p>
         <label class="field" data-link="runs"><span>Kilometer zählen ab</span><input class="input" type="date" name="since" value="${esc(link.since || today().slice(0, 4) + "-01-01")}"></label>
         <div class="field-row field-row--3">
           <label class="field" data-link="manual"><span>Aktuell</span><input class="input" name="currentValue" inputmode="decimal" data-number value="${esc(g.currentValue ?? 0)}"></label>
@@ -86,16 +96,24 @@
         const apply = () => {
           $$("[data-link]", el).forEach((n) => { n.hidden = n.dataset.link !== sel.value; });
           if (!unit.value || ["kg", "km", "Projekte"].includes(unit.value)) {
-            unit.value = { exercise: "kg", runs: "km", projects: "Projekte" }[sel.value] || unit.value;
+            unit.value = { exercise: "kg", weight: "kg", runs: "km", projects: "Projekte" }[sel.value] || unit.value;
           }
         };
-        sel.addEventListener("change", apply);
+        let picked = !isNew;
+        sel.addEventListener("change", () => { picked = true; apply(); });
+        $('[name="title"]', el).addEventListener("input", (e) => {
+          // „10 kg zunehmen“, „Gewicht 75 kg“ → von selbst mit dem Körpergewicht verknüpfen
+          if (picked) return;
+          sel.value = /zunehm|abnehm|gewicht/i.test(e.target.value) ? "weight" : "manual";
+          apply();
+        });
         apply();
       },
       async onSubmit(d) {
         if (!d.title || !(Number(d.targetValue) > 0)) { App.toast("Bitte Ziel und Zielwert angeben.", true); return false; }
         const newLink = { type: d.linkType };
         if (d.linkType === "exercise") { newLink.exercise = d.exercise; newLink.reps = Number(d.reps) || 1; }
+        if (d.linkType === "weight") newLink.start = Number(d.start) || currentWeight() || 0;
         if (d.linkType === "runs") newLink.since = d.since;
         await store.upsert("goals", {
           ...g, title: d.title, link: newLink, currentValue: Number(d.currentValue) || 0,
@@ -151,7 +169,7 @@
           <div><p class="eyebrow">Langfristig</p><h1 class="page-title">Ziele</h1></div>
           <button class="btn btn--primary btn--sm" data-add>+ Ziel</button>
         </header>
-        <div class="grid grid-2">${goals.map(App.goalCardHTML).join("") || `<div class="card"><p class="empty">Noch keine Ziele. Mit einer Übung verknüpft, wächst ein Ziel automatisch mit deinem Training mit.</p></div>`}</div>`;
+        <div class="grid grid-2">${goals.map(App.goalCardHTML).join("") || `<div class="card"><p class="empty">Noch keine Ziele. Mit deinem Gewicht oder einer Übung verknüpft, wächst ein Ziel automatisch mit.</p></div>`}</div>`;
     },
     mount(root) { $("[data-add]", root).onclick = () => App.openGoalSheet(); bindCards(root); }
   });
