@@ -910,3 +910,7 @@ body.is-locked .tabbar { display: none; }
 .year-progress { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .year-progress small { display: block; font-size: 12px; color: var(--subtle); }
 .year-progress b { font-size: 16px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.add-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.add-grid button { min-height: 52px; padding: 8px 12px; border-radius: 12px; background: var(--fill); color: var(--text); font-size: 15px; font-weight: 500; transition: transform .15s var(--ease); }
+.add-grid button:active { transform: scale(.97); }
+.add-grid button:last-child:nth-child(odd) { grid-column: 1 / -1; }

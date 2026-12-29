@@ -468,9 +468,20 @@
   /** Schnellaktionen – werden von den Bereichen registriert. */
   const actions = {};
   const ACTION_ORDER = [
-    ["todo", "+ To-do"], ["event", "+ Termin"], ["repeat", "+ Wiederkehrend"], ["week", "Woche: Urlaub / Schule / Krank"], ["work", "+ Arbeitszeit"], ["session", "Training starten"],
-    ["weight", "+ Gewicht"], ["photo", "+ Foto"], ["idea", "+ Idee"]
+    ["todo", "To-do"], ["event", "Termin"], ["repeat", "Wiederkehrend"], ["work", "Arbeitszeit"], ["session", "Training starten"],
+    ["weight", "Gewicht"], ["photo", "Foto"], ["idea", "Idee"], ["week", "Urlaub, Schule oder krank"]
   ];
+
+  /** Plus-Knopf: Auswahl zum Hinzufügen. */
+  function openAddSheet() {
+    sheet({
+      title: "Hinzufügen",
+      body: `<div class="add-grid">${ACTION_ORDER.filter(([k]) => actions[k]).map(([k, l]) => `<button type="button" data-action="${k}">${l}</button>`).join("")}</div>`,
+      onMount(el, close) {
+        $$("[data-action]", el).forEach((b) => b.addEventListener("click", () => { close(); actions[b.dataset.action](); }));
+      }
+    });
+  }
 
   /** Wichtigster Kontext für die Island. */
   function islandState() {
@@ -519,9 +530,6 @@
     $("#islandPanel").innerHTML = `
       <h3>Bereiche</h3>
       <div class="island-nav">${NAV.map((n) => `<a href="${n.href}" class="${(n.href === "#/" ? path === "#/" || path.startsWith("#/tag/") : path.startsWith(n.href)) ? "is-active" : ""}"><span class="ico">${icon(n.ico, 20)}</span>${n.label}</a>`).join("")}</div>
-      <div class="island-sep"></div>
-      <h3>Schnell</h3>
-      <div class="island-actions">${ACTION_ORDER.filter(([k]) => actions[k]).map(([k, l]) => `<button type="button" data-action="${k}">${l}</button>`).join("")}</div>
       <div class="island-sep"></div>
       <div class="island-actions">
         <button type="button" data-device="push">${icon("bell", 16)}${push.sub && window.Notification && Notification.permission === "granted" ? "Push ist an" : "Push aktivieren"}</button>
@@ -634,8 +642,6 @@
     $("#islandScrim").addEventListener("click", () => toggleIsland(false));
     $("#islandPanel").addEventListener("click", (e) => {
       if (e.target.closest("a")) { toggleIsland(false); return; }
-      const btn = e.target.closest("[data-action]");
-      if (btn) { toggleIsland(false); actions[btn.dataset.action](); return; }
       const dev = e.target.closest("[data-device]");
       if (dev) {
         toggleIsland(false);
@@ -646,7 +652,7 @@
       }
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleIsland(false); });
-    $("#fab").addEventListener("click", () => toggleIsland(true));
+    $("#fab").addEventListener("click", () => { toggleIsland(false); openAddSheet(); });
     setInterval(updateIsland, 30000);
     // Tagesplan jede Minute neu zeichnen, damit die rote Jetzt-Linie mitwandert
     let lastMinute = new Date().getMinutes();
