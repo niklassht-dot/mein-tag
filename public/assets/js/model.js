@@ -196,6 +196,56 @@
     return { percent, details };
   }
 
+  const YEAR_PROGRESS_FROM = 2027;
+
+  /**
+   * Kraftfortschritt im laufenden Jahr in % (ab 2027, beginnt jedes Jahr neu).
+   * Nullpunkt je Übung: das erste Training des Jahres mit dieser Übung.
+   * Aktueller Stand: beste Leistung der letzten 4 Wochen danach (länger nicht
+   * trainiert: das letzte Training). Gemittelt über alle Übungen mit Nullpunkt und Folgetraining.
+   * Körpergewichtsübungen rechnen das Körpergewicht mit, sonst wäre 10 → 15 kg Zusatz schon +50 %.
+   * Ergebnis: null vor 2027, sonst { year, start, percent, details }
+   */
+  function yearStrengthProgress(sessions, date, bodyweight, map) {
+    const year = Number(String(date).slice(0, 4));
+    if (year < YEAR_PROGRESS_FROM) return null;
+    const bw = Number(bodyweight) || 0;
+    const byKey = {};
+    const list = sessionsBetween(sessions, `${year}-01-01`, date).filter((s) => !s.active)
+      .sort((a, b) => a.date.localeCompare(b.date) || String(a.startedAt || a.createdAt || "").localeCompare(String(b.startedAt || b.createdAt || "")));
+    let start = null;
+    list.forEach((s) => {
+      const best = {};
+      (s.exercises || []).forEach((ex) => {
+        const key = normName(ex.name);
+        if (!key) return;
+        const std = standardFor(ex.name, map);
+        const base = std && std.bodyweight ? bw : 0;
+        (ex.sets || []).forEach((set) => {
+          const reps = Number(set.reps) || 0;
+          const load = base + (Number(set.weight) || 0);
+          if (reps <= 0) return;
+          // ohne jedes Gewicht zählen nur die Wiederholungen – getrennt, da nicht vergleichbar
+          const perf = (load || 1) * (1 + reps / 30);
+          const cur = best[key];
+          if (!cur || (load > 0) > cur.loaded || ((load > 0) === cur.loaded && perf > cur.perf)) best[key] = { perf, loaded: load > 0, date: s.date, name: ex.name };
+        });
+      });
+      Object.keys(best).forEach((key) => { (byKey[key] = byKey[key] || []).push(best[key]); if (!start) start = s.date; });
+    });
+    const details = Object.values(byKey).map((hist) => {
+      const first = hist[0];
+      const later = hist.slice(1).filter((h) => h.loaded === first.loaded);
+      if (!later.length) return null;
+      const from = addDays(date, -27);
+      const recent = later.filter((h) => h.date >= from);
+      const current = recent.length ? recent.reduce((a, h) => (h.perf > a.perf ? h : a)) : later[later.length - 1];
+      return { name: current.name, percent: Math.round(((current.perf - first.perf) / first.perf) * 1000) / 10 };
+    }).filter(Boolean);
+    const percent = details.length ? Math.round((details.reduce((a, d) => a + d.percent, 0) / details.length) * 10) / 10 : null;
+    return { year, start, percent, details };
+  }
+
   /** Verlauf einer Übung: je Training bester Satz + Volumen. */
   function exerciseHistory(sessions, name) {
     const key = normName(name);
@@ -594,7 +644,7 @@
     occursOn, eventsOn, eventsBetween, repeatLabel, WEEKDAY_SHORT, daysBetween,
     ABSENCES, absenceKind, absencesOn, planEventsOn, pushMuted,
     RANKS, STRENGTH_STANDARDS, standardFor, rankFromScore, strengthRanks, muscleRanks, overallRank, enduranceRank,
-    MUSCLES, setPerformance, bestByExercise, weeklyStrengthProgress, exerciseHistory, knownExercises,
+    MUSCLES, setPerformance, bestByExercise, weeklyStrengthProgress, yearStrengthProgress, exerciseHistory, knownExercises,
     levelFromXp, muscleProgress, enduranceProgress,
     parseDuration, formatDuration, pace,
     goalCurrent, goalProgress, exerciseGoalInfo, runsMissingTime, RANK_MIN_KM

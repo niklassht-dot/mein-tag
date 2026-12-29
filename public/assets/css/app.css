@@ -907,3 +907,6 @@ body.is-locked .tabbar { display: none; }
   .corner .sync-dot { position: absolute; top: -2px; right: -2px; z-index: 1; }
   .corner .sync-dot:not([data-state="saving"]):not([data-state="offline"]) { display: none; }
 }
+.year-progress { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.year-progress small { display: block; font-size: 12px; color: var(--subtle); }
+.year-progress b { font-size: 16px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }

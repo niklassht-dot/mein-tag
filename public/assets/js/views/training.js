@@ -50,6 +50,15 @@
   /** Eigene Zuordnung Übung → Vergleichsübung */
   const rankMap = () => (store.get("settings", "rankMap") || {}).map || {};
 
+  /** Kleine Zeile unter dem Wochenvergleich, erscheint ab 01.01.2027. */
+  function yearProgressHTML() {
+    const y = M.yearStrengthProgress(store.all("sessions"), today(), profile().bodyweight, rankMap());
+    if (!y) return "";
+    const pct = y.percent;
+    const sub = !y.start ? "startet mit deinem ersten Training" : pct === null ? `Nullpunkt: ${fmtShort(y.start)}` : `seit ${fmtShort(y.start)} · ${y.details.length} Übung${y.details.length > 1 ? "en" : ""}`;
+    return `<div class="year-progress"><span>Fortschritt dieses Jahr<small>${sub}</small></span><b>${pct === null ? (y.start ? "0 %" : "–") : `${pct > 0 ? "+" : ""}${pct.toLocaleString("de-DE")} %`}</b></div>`;
+  }
+
   let rankPlanId = "";
   /** Gewählter Plan in der Rangliste, sonst der zuletzt trainierte. */
   function rankPlan(plans) {
@@ -248,6 +257,7 @@
             <div class="card-kicker">Kraftfortschritt diese Woche</div>
             <div class="big-number ${pct > 0 ? "trend-up" : pct < 0 ? "trend-down" : ""}">${pct === null ? "–" : `${pct > 0 ? "+" : ""}${pct.toLocaleString("de-DE")} %`}</div>
             <div class="muted small">${pct === null ? "Vergleich, sobald eine Übung diese und letzte Woche trainiert wurde." : `über ${progress.details.length} Übung${progress.details.length > 1 ? "en" : ""} vs. Vorwoche`}</div>
+            ${yearProgressHTML()}
           </div>
           <div class="card">
             <div class="card-kicker">Einheiten diese Woche</div>
