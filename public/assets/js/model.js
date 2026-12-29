@@ -354,7 +354,7 @@
 
   /** Ausdauer-Level: 10 XP pro Kilometer, +5 XP pro Lauf. */
   function enduranceProgress(runs) {
-    const list = runs || [];
+    const list = onlyRuns(runs);
     const km = list.reduce((a, r) => a + (Number(r.distance) || 0), 0);
     return { ...levelFromXp(km * 10 + list.length * 5), km: Math.round(km * 10) / 10, runs: list.length };
   }
@@ -552,14 +552,14 @@
   };
   /** Läufe, die für den Rang lang genug sind, aber keine Zeit haben. */
   function runsMissingTime(runs) {
-    return (runs || []).filter((r) => runKm(r) >= RANK_MIN_KM && !runSeconds(r));
+    return onlyRuns(runs).filter((r) => runKm(r) >= RANK_MIN_KM && !runSeconds(r));
   }
 
   /** Ausdauer-Rang: geschätzte 5-km-Zeit (Riegel) aus dem besten Lauf ≥ 3 km. */
   const RUN_5K_STANDARDS = [35 * 60, 29 * 60, 25 * 60, 22 * 60, 19 * 60]; // Beginn Silber … Champion
   function enduranceRank(runs) {
     let best = null;
-    (runs || []).forEach((r) => {
+    onlyRuns(runs).forEach((r) => {
       const d = runKm(r);
       const t = runSeconds(r);
       if (d < RANK_MIN_KM || !t) return;
@@ -601,6 +601,27 @@
     const perKm = durationSec / d;
     return `${Math.floor(perKm / 60)}:${pad(Math.round(perKm % 60) % 60)}`;
   }
+
+  /* ---------------- Herzfrequenz-Zonen (Anteil vom Maximalpuls) ---------------- */
+
+  const HR_ZONES = [
+    { id: 1, name: "sehr locker", from: 0.5, to: 0.6 },
+    { id: 2, name: "locker, Grundlagenausdauer", from: 0.6, to: 0.7 },
+    { id: 3, name: "zügig", from: 0.7, to: 0.8 },
+    { id: 4, name: "hart", from: 0.8, to: 0.9 },
+    { id: 5, name: "maximal", from: 0.9, to: 1 }
+  ];
+
+  /** Zone aus Durchschnitts- und Maximalpuls, 0 = nicht bestimmbar. */
+  function zoneFromHeartrate(avg, max) {
+    const p = Number(avg) / Number(max);
+    if (!Number.isFinite(p) || p < 0.4) return 0;
+    const z = HR_ZONES.find((x) => p < x.to);
+    return z ? z.id : 5;
+  }
+
+  /** Nur Läufe, ohne Fahrrad. */
+  const onlyRuns = (runs) => (runs || []).filter((r) => r.sport !== "bike");
 
   /* ---------------- Ziele ---------------- */
 
@@ -689,7 +710,7 @@
     }
     if (link.type === "runs") {
       const since = link.since || String(goal.createdAt || "").slice(0, 10) || "0000-01-01";
-      return Math.round((data.runs || []).filter((r) => r.date >= since).reduce((a, r) => a + (Number(r.distance) || 0), 0) * 10) / 10;
+      return Math.round(onlyRuns(data.runs).filter((r) => r.date >= since).reduce((a, r) => a + (Number(r.distance) || 0), 0) * 10) / 10;
     }
     return Number(goal.currentValue) || 0;
   }
@@ -713,7 +734,7 @@
     RANKS, STRENGTH_STANDARDS, standardFor, rankFromScore, strengthRanks, muscleRanks, overallRank, enduranceRank,
     MUSCLES, setPerformance, bestByExercise, weeklyStrengthProgress, yearStrengthProgress, exerciseHistory, knownExercises,
     levelFromXp, muscleProgress, enduranceProgress,
-    parseDuration, formatDuration, pace,
+    parseDuration, formatDuration, pace, HR_ZONES, zoneFromHeartrate,
     isRepeating, firstTodoDate, completeRepeating, undoRepeating, todoOn, weightGoalInfo,
     goalCurrent, goalProgress, exerciseGoalInfo, runsMissingTime, RANK_MIN_KM
   };

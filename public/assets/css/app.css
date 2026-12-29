@@ -898,3 +898,9 @@ body.is-locked .tabbar { display: none; }
 .year-progress { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .year-progress small { display: block; font-size: 12px; color: var(--subtle); }
 .year-progress b { font-size: 16px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cardio-week { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.cardio-week b { display: block; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cardio-week span { font-size: 12px; color: var(--muted); }
+.cardio-ico { width: 36px; height: 36px; border-radius: 10px; background: var(--fill); color: var(--muted); display: grid; place-items: center; flex: none; }
+.chip .i { margin-right: 6px; }
+button.more-link { background: none; border: 0; padding: 8px 0 0; }

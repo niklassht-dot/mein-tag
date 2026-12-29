@@ -9,7 +9,7 @@
   const M = window.LifeModel;
   const S = window.AufwindSchedule;
 
-  const TYPE_COLOR = { appointment: "var(--c-appointment)", work: "var(--c-work)", training: "var(--c-training)", session: "var(--c-training)" };
+  const TYPE_COLOR = { appointment: "var(--c-appointment)", work: "var(--c-work)", training: "var(--c-training)", session: "var(--c-training)", cardio: "var(--c-training)" };
   const fmtKg = (n) => String(Math.round(Number(n) * 10) / 10).replace(".", ",");
   const fmtSet = (s) => (s && (s.weight || s.reps) ? `${s.weight ? fmtKg(s.weight) : "0"} × ${s.reps || "–"}` : "");
 

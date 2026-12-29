@@ -173,6 +173,7 @@
   App.openDayItem = function (item) {
     if (["appointment", "work", "training", "run", "absence"].includes(item.kind)) return App.openEventSheet(item.ref, item.date);
     if (item.kind === "session") return App.go(`#/training/session/${item.ref.id}`);
+    if (item.kind === "cardio") return App.openCardioSheet(item.ref);
     if (item.kind === "todo") return App.openTodoSheet && App.openTodoSheet(item.ref);
     if (item.kind === "followup") return window.open(item.ref.url, "_blank", "noopener");
   };
@@ -239,7 +240,7 @@
 
   function dotColor(kind) {
     if (kind === "absence") return "#8e8e93";
-    return { appointment: "var(--c-appointment)", work: "var(--c-work)", training: "var(--c-training)", session: "var(--c-training)", followup: "var(--violet)", todo: "var(--c-todo)" }[kind] || "var(--subtle)";
+    return { appointment: "var(--c-appointment)", work: "var(--c-work)", training: "var(--c-training)", session: "var(--c-training)", cardio: "var(--c-training)", followup: "var(--violet)", todo: "var(--c-todo)" }[kind] || "var(--subtle)";
   }
 
   function currentMonth(params) {

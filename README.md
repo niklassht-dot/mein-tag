@@ -18,6 +18,7 @@ Im Mittelpunkt stehen drei Dinge: **Training**, **Termine** und **To-dos**.
   - Trainingspläne anlegen und Trainings als Logbuch dokumentieren
   - **Timer:** Gesamtzeit ab dem Start, nach jedem Satz ein Pausen-Timer, beides auch in der Dynamic Island
   - Kraftfortschritt pro Woche in % und (ab 01.01.2027) seit Jahresbeginn: Nullpunkt ist je Übung das erste Training des Jahres, Übungen über die Zeit vergleichen
+  - **Ausdauer:** Joggen und Fahrrad mit Dauer, Kilometern, Ø Puls und Herzfrequenz-Zone (Zone 1–5, auf Wunsch automatisch aus dem Maximalpuls)
   - **Rangsystem** Bronze → Silber → Gold → Platin → Diamant → Champion mit Körperabbildung in Rangfarben. Verglichen werden die Übungen aus den eigenen Trainingsplänen; die Vergleichsübung lässt sich je Übung ändern (Werte angelehnt an strengthlevel.com)
 - Unter „Mehr“: **Körper** (Gewicht, Fortschrittsfotos), **Ziele** (wachsen mit dem Körpergewicht oder einer Übung mit), **Tagebuch** und **Ideen**
 

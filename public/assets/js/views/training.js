@@ -248,6 +248,7 @@
           <div><p class="eyebrow">Pläne, Logbuch und Ränge</p><h1 class="page-title">Training</h1></div>
           <div class="chip-row">
             <button class="btn btn--soft btn--sm" data-new-plan>+ Plan</button>
+            <button class="btn btn--soft btn--sm" data-add-cardio>+ Ausdauer</button>
             <button class="btn btn--primary btn--sm" data-start>${active ? "Training fortsetzen" : "Training starten"}</button>
           </div>
         </header>
@@ -276,6 +277,8 @@
           <label class="field" style="flex:1;min-width:200px"><span>Körpergewicht (kg) – für die Ränge</span><input class="input" name="bodyweight" inputmode="decimal" placeholder="z. B. 82"></label>
           <button class="btn btn--primary" type="submit">Speichern</button>
         </form>` : ""}
+
+        ${App.cardioSectionHTML()}
 
         <section class="section">
           <div class="section-head"><h2 class="section-title">Dein Rang</h2>${bw ? `<button class="section-link" data-edit-bw style="background:none">${String(bw).replace(".", ",")} kg ändern</button>` : ""}</div>
@@ -341,6 +344,7 @@
         </section>` : ""}`;
     },
     mount(root) {
+      App.bindCardio(root);
       $("[data-start]", root).onclick = actions.session;
       $$("[data-rank-plan]", root).forEach((b) => b.onclick = () => { rankPlanId = b.dataset.rankPlan; App.render(true); });
       $$("[data-compare]", root).forEach((b) => b.onclick = () => openCompareSheet(b.dataset.compare));
@@ -354,7 +358,9 @@
       const saveBw = async (value) => {
         const bw = Number(String(value).replace(",", "."));
         if (!(bw > 30 && bw < 250)) { App.toast("Bitte ein Gewicht zwischen 30 und 250 kg eingeben.", true); return false; }
-        await store.upsert("settings", { ...profile(), id: "profile", bodyweight: bw });
+        // gleicher Verlauf wie unter „Körper“, damit Ziel und Ränge denselben Wert nutzen
+        await store.upsert("bodyweight", { id: today(), date: today(), weight: bw });
+        await App.weightLogged(today());
         App.toast("Körpergewicht gespeichert");
       };
       const form = $("[data-bw]", root);

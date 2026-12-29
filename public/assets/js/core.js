@@ -42,6 +42,8 @@
     pause: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
     sliders: '<path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/>',
     repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    bike: '<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
+    footprints: '<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
     chevronDown: '<path d="m6 9 6 6 6-6"/>',
     chevronLeft: '<path d="m15 18-6-6 6-6"/>',
@@ -861,6 +863,7 @@
       items.push({ kind: e.type, time: e.spanDays && e.spanDay > 1 ? "" : e.start || "", end: e.spanDays && e.spanDay < e.spanDays ? "" : e.end || "", title: e.title, sub: [span, e.location, e.department, M.repeatLabel(e)].filter(Boolean).join(" · "), ref: e, date, done: e.done || autoDone, autoDone: autoDone && !e.done });
     });
     store.all("sessions").filter((s) => s.date === date && !s.active).forEach((s) => items.push({ kind: "session", time: "", title: s.name || "Training", sub: `${(s.exercises || []).length} Übungen`, ref: s }));
+    store.all("runs").filter((r) => r.date === date).forEach((r) => items.push({ kind: "cardio", time: "", ...App.cardioItem(r), ref: r, done: true }));
     store.all("todos").filter((t) => M.todoOn(t, date)).forEach((t) => {
       const rep = M.isRepeating(t);
       items.push({ kind: "todo", time: "", title: t.title, sub: rep ? M.repeatLabel(t) : "", ref: t, date, done: rep ? (t.doneDates || []).includes(date) : t.completed });
@@ -869,7 +872,7 @@
     return items.sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
   }
 
-  const TYPE_LABEL = { absence: "Abwesenheit", appointment: "Termin", work: "Arbeit", training: "Gym / Training", session: "Training eingetragen", run: "Lauf", runlog: "Lauf eingetragen", runplan: "Laufplan", todo: "To-do", followup: "Lead-Follow-up" };
+  const TYPE_LABEL = { absence: "Abwesenheit", appointment: "Termin", work: "Arbeit", training: "Gym / Training", session: "Training eingetragen", cardio: "Ausdauer", run: "Lauf", runlog: "Lauf eingetragen", runplan: "Laufplan", todo: "To-do", followup: "Lead-Follow-up" };
 
   /** Ereignis an einem bestimmten Tag abhaken / wieder öffnen. */
   async function toggleEventDone(ev, date) {
@@ -931,6 +934,6 @@
     WEEKDAYS, WD_SHORT, MONTHS, TYPE_LABEL,
     api, store, sync, toast, sheet, confirm: confirmDialog, bindSliders,
     route, go, render, actions, dayItems, toggleEventDone, tagById, iosHint, isIOS, isStandalone, clock, photoUrl, hydratePhotos,
-    icon, followupsEnabled: () => me.owner, start
+    parseDE, icon, followupsEnabled: () => me.owner, start
   };
 })();
