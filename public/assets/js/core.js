@@ -888,7 +888,7 @@
 
   function tagById(id) { return store.get("tags", id); }
 
-  /* Push pausieren bis zu einem Datum (z. B. krank, Urlaub) */
+  /* Push pausieren bis zu einem Datum (nur manuell) */
   function pauseLabel() {
     const p = store.get("settings", "profile") || {};
     return p.pushPausedUntil && p.pushPausedUntil > today() ? `Push pausiert bis ${fmtShort(p.pushPausedUntil)}` : "Push pausieren";
@@ -900,7 +900,7 @@
       title: "Push-Erinnerungen pausieren",
       body: `<label class="field"><span>Erinnerungen wieder ab</span><input class="input" type="date" name="until" value="${esc(p.pushPausedUntil && p.pushPausedUntil > today() ? p.pushPausedUntil : nextMonday)}" min="${today()}"></label>
         <div class="chip-row"><button type="button" class="chip" data-until="${M.addDays(today(), 1)}">Morgen</button><button type="button" class="chip" data-until="${nextMonday}">Nächsten Montag</button></div>
-        <p class="hint">Bis dahin kommen keine Erinnerungen (Termine, Trainings, To-dos). An Tagen mit „Krank“ sind Pushs ohnehin aus.</p>`,
+        <p class="hint">Bis dahin kommen keine Erinnerungen (Termine, Trainings, To-dos).</p>`,
       submitLabel: "Pausieren",
       onMount(el) { $$("[data-until]", el).forEach((b) => b.onclick = () => { $('[name="until"]', el).value = b.dataset.until; }); },
       onDelete: p.pushPausedUntil ? async () => { await store.upsert("settings", { ...p, id: "profile", pushPausedUntil: "" }); toast("Push wieder aktiv"); } : null,

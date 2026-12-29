@@ -179,7 +179,7 @@
             <button class="btn btn--soft btn--sm" type="button" data-act="event">${icon("plus", 16)}Termin</button>
           </div>
         </div>
-        ${absences.map((a) => `<button type="button" class="absence-banner" data-absence-id="${esc(a.ref.id)}" style="--c:${a.color}"><b>${esc(a.title)}</b><span>${esc(a.sub || "")}${M.absenceKind(a.ref.absence).mutePush ? " · Routine und Push pausiert" : " · Arbeit entfällt"}</span></button>`).join("")}
+        ${absences.map((a) => `<button type="button" class="absence-banner" data-absence-id="${esc(a.ref.id)}" style="--c:${a.color}"><b>${esc(a.title)}</b><span>${esc(a.sub || "")}${a.ref.absence === "sick" ? " · Arbeit und Training entfallen" : " · Arbeit entfällt"}</span></button>`).join("")}
         ${untimed.length ? `<div class="plan-untimed">${untimed.map(({ it, i }) => boxHTML(it, i)).join("")}</div>` : ""}
         ${timed.length ? `<div class="plan-timeline">${rows}</div>` : ""}
         ${!items.length ? `<p class="empty">${absences.length ? "Heute steht nichts an" : "Keine Termine"}</p>` : ""}

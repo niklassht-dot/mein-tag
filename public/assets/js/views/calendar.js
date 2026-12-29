@@ -38,7 +38,7 @@
         ${!isNew && occ ? `<label class="check"><input type="checkbox" name="doneHere" ${doneHere ? "checked" : ""}> Am ${esc(fmtShort(occ))} erledigt</label>` : ""}
         <div class="field" data-show="absence"><span>Art</span>
           <div class="chip-row">${M.ABSENCES.map((a) => `<label class="chip ${(e.absence || "vacation") === a.id ? "is-active" : ""}"><input type="radio" hidden name="absence" value="${a.id}" ${(e.absence || "vacation") === a.id ? "checked" : ""}>${App.icon(a.icon, 16)}${a.name}</label>`).join("")}</div>
-          <p class="hint">Urlaub und Berufsschule ersetzen die Arbeit, Training bleibt. „Krank“ pausiert die ganze Routine und die Push-Erinnerungen.</p>
+          <p class="hint">Urlaub und Berufsschule ersetzen die Arbeit, Training bleibt. Bei „Krank“ entfallen Arbeit und Training. Push-Erinnerungen laufen weiter, ausschalten kannst du sie im Menü oben unter „Push pausieren“.</p>
         </div>
         <label class="field"><span>Titel</span><input class="input" name="title" value="${esc(e.title)}" placeholder="z. B. Training A" ${isNew ? "autofocus" : ""}></label>
         <label class="field" data-show="training"><span>Trainingsplan (optional)</span>
@@ -136,7 +136,7 @@
         <div class="absence-grid">${M.ABSENCES.map((a) => `
           <button type="button" class="absence-btn" data-absence="${a.id}" style="--c:${a.color}">
             <span class="absence-ico">${App.icon(a.icon, 20)}</span><b>${a.name}</b>
-            <small>${a.id === "school" ? "Mo–Fr · Arbeit entfällt" : a.id === "sick" ? "Mo–So · keine Routine, keine Pushs" : "Mo–So · Arbeit entfällt, Training bleibt"}</small>
+            <small>${a.id === "school" ? "Mo–Fr · Arbeit entfällt" : a.id === "sick" ? "Mo–So · Arbeit und Training entfallen" : "Mo–So · Arbeit entfällt, Training bleibt"}</small>
           </button>`).join("")}</div>
         <p class="hint" data-existing></p>`,
       onMount(el, close) {

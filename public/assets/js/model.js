@@ -82,11 +82,11 @@
        Urlaub         → Arbeit entfällt, Training (Gym/Lauf) bleibt
        Berufsschule   → Arbeit entfällt, Training bleibt
        Krank          → Arbeit, Gym und Lauf entfallen
-       Krank          → zusätzlich keine Push-Erinnerungen */
+     Push-Erinnerungen laufen weiter – stumm nur über „Push pausieren“. */
   const ABSENCES = [
     { id: "vacation", name: "Urlaub", icon: "sun", hides: ["work"], color: "#8e8e93" },
     { id: "school", name: "Berufsschule", icon: "cap", hides: ["work"], color: "#8e8e93" },
-    { id: "sick", name: "Krank", icon: "thermo", hides: ["work", "training", "run"], color: "#8e8e93", mutePush: true }
+    { id: "sick", name: "Krank", icon: "thermo", hides: ["work", "training", "run"], color: "#8e8e93" }
   ];
   const absenceKind = (id) => ABSENCES.find((a) => a.id === id) || ABSENCES[0];
 
@@ -104,11 +104,10 @@
     return all.filter((e) => !(hidden.has(e.type) && e.repeat && e.repeat !== "none"));
   }
 
-  /** Push an diesem Tag stumm? (Krank oder Push-Pause bis zu einem Datum) */
-  function pushMuted(events, settings, date) {
+  /** Push an diesem Tag stumm? Nur bei manueller Push-Pause bis zu einem Datum. */
+  function pushMuted(settings, date) {
     const profile = (settings || []).find((s) => s.id === "profile") || {};
-    if (profile.pushPausedUntil && date < profile.pushPausedUntil) return true;
-    return absencesOn(events, date).some((e) => absenceKind(e.absence).mutePush);
+    return Boolean(profile.pushPausedUntil && date < profile.pushPausedUntil);
   }
 
   function eventsBetween(events, from, to) {

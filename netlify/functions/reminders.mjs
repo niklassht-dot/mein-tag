@@ -23,8 +23,8 @@ export function dueReminders({ entries, events, todos, settings }, now) {
   const today = now.date;
   const minute = now.hour * 60 + now.minute;
   const out = [];
-  // Krank oder Push-Pause → heute keine Erinnerungen
-  if (Model.pushMuted(events, settings, today)) return out;
+  // Manuelle Push-Pause → heute keine Erinnerungen
+  if (Model.pushMuted(settings, today)) return out;
 
   // Termine & geplante Trainings
   Model.planEventsOn(events, today).forEach((ev) => {
