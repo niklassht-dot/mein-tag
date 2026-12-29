@@ -111,7 +111,7 @@ a { color: inherit; text-decoration: none; }
 .shell {
   max-width: 1120px;
   margin: 0 auto;
-  padding: calc(84px + var(--safe-top)) clamp(16px, 4vw, 40px) calc(190px + var(--safe-bottom));
+  padding: calc(84px + var(--safe-top)) clamp(16px, 4vw, 40px) calc(120px + var(--safe-bottom));
 }
 
 .view { animation: viewIn 0.45s var(--ease); }
@@ -323,6 +323,11 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
 .trend-up { color: var(--good); }
 .trend-down { color: var(--bad); }
 
+/* Deckender Streifen hinter Island und Glocke. Muss fixed, volle Breite, deckend und ohne
+   backdrop-filter sein und den Punkt oben Mitte (4px) bedecken: Dann füllt iOS 26 die
+   Statusleiste mit dieser Farbe, statt einen Unschärfe-Verlauf über die Island zu legen. */
+.topbar { position: fixed; top: 0; left: 0; right: 0; height: calc(64px + var(--safe-top)); z-index: 50; background-color: var(--bg); }
+
 /* ---------------- Dynamic Island ---------------- */
 
 .island-wrap {
@@ -402,7 +407,7 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
 .island-actions button:hover { background: rgba(255,255,255,.16); }
 .island-actions .i { color: rgba(255,255,255,.65); }
 .island-sep { height: 1px; background: rgba(255,255,255,.1); margin: 14px 0; }
-.island-scrim { position: fixed; inset: 0; z-index: 58; background: rgba(0,0,0,.18); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.island-scrim { position: fixed; inset: 0; z-index: 48; background: rgba(0,0,0,.18); opacity: 0; pointer-events: none; transition: opacity .3s; }
 .island-scrim.is-open { opacity: 1; pointer-events: auto; }
 
 /* Status oben rechts (Sync / Sperren) */
@@ -424,23 +429,6 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
   .corner #pushBtn { width: 36px; height: 36px; padding: 0; color: var(--muted); }
   .corner #pushBtn span { display: none; }
   .corner #pushBtn[data-on="1"] { color: var(--accent-strong); }
-}
-
-/* Schnellstart unten (mobil) */
-.fab {
-  position: fixed;
-  right: 18px;
-  bottom: calc(104px + var(--safe-bottom));
-  z-index: 40;
-  width: 52px; height: 52px;
-  border-radius: 16px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 26px;
-  font-weight: 300;
-  box-shadow: 0 8px 24px rgba(0,0,0,.18);
-  transition: transform 0.15s var(--ease);
-  display: grid; place-items: center;
 }
 
 /* ---------------- Sheet (Formulare) ---------------- */
@@ -910,7 +898,3 @@ body.is-locked .tabbar { display: none; }
 .year-progress { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .year-progress small { display: block; font-size: 12px; color: var(--subtle); }
 .year-progress b { font-size: 16px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.add-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.add-grid button { min-height: 52px; padding: 8px 12px; border-radius: 12px; background: var(--fill); color: var(--text); font-size: 15px; font-weight: 500; transition: transform .15s var(--ease); }
-.add-grid button:active { transform: scale(.97); }
-.add-grid button:last-child:nth-child(odd) { grid-column: 1 / -1; }

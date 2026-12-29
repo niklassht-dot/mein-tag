@@ -465,23 +465,8 @@
     { href: "#/brainstorm", ico: "idea", label: "Ideen" },
   ];
 
-  /** Schnellaktionen – werden von den Bereichen registriert. */
+  /** Aktionen – werden von den Bereichen registriert. */
   const actions = {};
-  const ACTION_ORDER = [
-    ["todo", "To-do"], ["event", "Termin"], ["repeat", "Wiederkehrend"], ["work", "Arbeitszeit"], ["session", "Training starten"],
-    ["weight", "Gewicht"], ["photo", "Foto"], ["idea", "Idee"], ["week", "Urlaub, Schule oder krank"]
-  ];
-
-  /** Plus-Knopf: Auswahl zum Hinzufügen. */
-  function openAddSheet() {
-    sheet({
-      title: "Hinzufügen",
-      body: `<div class="add-grid">${ACTION_ORDER.filter(([k]) => actions[k]).map(([k, l]) => `<button type="button" data-action="${k}">${l}</button>`).join("")}</div>`,
-      onMount(el, close) {
-        $$("[data-action]", el).forEach((b) => b.addEventListener("click", () => { close(); actions[b.dataset.action](); }));
-      }
-    });
-  }
 
   /** Wichtigster Kontext für die Island. */
   function islandState() {
@@ -652,7 +637,6 @@
       }
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleIsland(false); });
-    $("#fab").addEventListener("click", () => { toggleIsland(false); openAddSheet(); });
     setInterval(updateIsland, 30000);
     // Tagesplan jede Minute neu zeichnen, damit die rote Jetzt-Linie mitwandert
     let lastMinute = new Date().getMinutes();
