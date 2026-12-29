@@ -50,10 +50,10 @@
   /** Eigene Zuordnung Übung → Vergleichsübung */
   const rankMap = () => (store.get("settings", "rankMap") || {}).map || {};
 
-  /** Kleine Zeile unter dem Wochenvergleich, erscheint ab 01.01.2027. */
+  /** Kleine Zeile unter dem Wochenvergleich, rechnet ab 01.01.2027. */
   function yearProgressHTML() {
     const y = M.yearStrengthProgress(store.all("sessions"), today(), profile().bodyweight, rankMap());
-    if (!y) return "";
+    if (!y) return `<div class="year-progress"><span>Fortschritt dieses Jahr<small>Verfügbar ab dem 01.01.27</small></span><b>–</b></div>`;
     const pct = y.percent;
     const sub = !y.start ? "startet mit deinem ersten Training" : pct === null ? `Nullpunkt: ${fmtShort(y.start)}` : `seit ${fmtShort(y.start)} · ${y.details.length} Übung${y.details.length > 1 ? "en" : ""}`;
     return `<div class="year-progress"><span>Fortschritt dieses Jahr<small>${sub}</small></span><b>${pct === null ? (y.start ? "0 %" : "–") : `${pct > 0 ? "+" : ""}${pct.toLocaleString("de-DE")} %`}</b></div>`;
