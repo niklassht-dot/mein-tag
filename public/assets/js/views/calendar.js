@@ -173,13 +173,14 @@
   App.openDayItem = function (item) {
     if (["appointment", "work", "training", "run", "absence"].includes(item.kind)) return App.openEventSheet(item.ref, item.date);
     if (item.kind === "session") return App.go(`#/training/session/${item.ref.id}`);
+    if (item.kind === "cardioplan") return App.openPlanSession(item.ref);
     if (item.kind === "cardio") return App.openCardioSheet(item.ref);
     if (item.kind === "todo") return App.openTodoSheet && App.openTodoSheet(item.ref);
     if (item.kind === "followup") return window.open(item.ref.url, "_blank", "noopener");
   };
 
   /** Liste der Tages-Elemente (gemeinsam für Kalender & Tagesansicht). */
-  const CHECKABLE = ["appointment", "work", "training", "run", "todo"];
+  const CHECKABLE = ["appointment", "work", "training", "run", "todo", "cardioplan"];
 
   App.dayItemsHTML = function (items, { empty = "Nichts eingetragen." } = {}) {
     if (!items.length) return `<p class="empty">${empty}</p>`;
@@ -203,6 +204,7 @@
   /** Häkchen: Ereignis für diesen Tag erledigt bzw. To-do erledigt. */
   App.toggleItem = function (it) {
     if (it.kind === "todo") return App.toggleTodo(it.ref, it.date);
+    if (it.kind === "cardioplan") return App.logPlanSession(it.ref);
     if (it.autoDone) { App.toast("Automatisch erledigt – es wurde schon eingetragen."); return; }
     return App.toggleEventDone(it.ref, it.date);
   };
@@ -240,7 +242,7 @@
 
   function dotColor(kind) {
     if (kind === "absence") return "#8e8e93";
-    return { appointment: "var(--c-appointment)", work: "var(--c-work)", training: "var(--c-training)", session: "var(--c-training)", cardio: "var(--c-training)", followup: "var(--violet)", todo: "var(--c-todo)" }[kind] || "var(--subtle)";
+    return { appointment: "var(--c-appointment)", work: "var(--c-work)", training: "var(--c-training)", session: "var(--c-training)", cardio: "var(--c-training)", cardioplan: "var(--c-training)", followup: "var(--violet)", todo: "var(--c-todo)" }[kind] || "var(--subtle)";
   }
 
   function currentMonth(params) {

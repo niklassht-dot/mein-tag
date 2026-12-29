@@ -864,6 +864,7 @@
     });
     store.all("sessions").filter((s) => s.date === date && !s.active).forEach((s) => items.push({ kind: "session", time: "", title: s.name || "Training", sub: `${(s.exercises || []).length} Übungen`, ref: s }));
     store.all("runs").filter((r) => r.date === date).forEach((r) => items.push({ kind: "cardio", time: "", ...App.cardioItem(r), ref: r, done: true }));
+    items.push(...App.runPlanItems(date));
     store.all("todos").filter((t) => M.todoOn(t, date)).forEach((t) => {
       const rep = M.isRepeating(t);
       items.push({ kind: "todo", time: "", title: t.title, sub: rep ? M.repeatLabel(t) : "", ref: t, date, done: rep ? (t.doneDates || []).includes(date) : t.completed });
@@ -872,7 +873,7 @@
     return items.sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
   }
 
-  const TYPE_LABEL = { absence: "Abwesenheit", appointment: "Termin", work: "Arbeit", training: "Gym / Training", session: "Training eingetragen", cardio: "Ausdauer", run: "Lauf", runlog: "Lauf eingetragen", runplan: "Laufplan", todo: "To-do", followup: "Lead-Follow-up" };
+  const TYPE_LABEL = { absence: "Abwesenheit", appointment: "Termin", work: "Arbeit", training: "Gym / Training", session: "Training eingetragen", cardio: "Ausdauer", cardioplan: "Laufplan", run: "Lauf", runlog: "Lauf eingetragen", runplan: "Laufplan", todo: "To-do", followup: "Lead-Follow-up" };
 
   /** Ereignis an einem bestimmten Tag abhaken / wieder öffnen. */
   async function toggleEventDone(ev, date) {

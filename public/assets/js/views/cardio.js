@@ -127,6 +127,7 @@
     return `
       <section class="section" aria-label="Ausdauer">
         <div class="section-head"><h2 class="section-title">Ausdauer</h2><button type="button" class="btn btn--soft btn--sm" data-add-cardio>+ Eintragen</button></div>
+        ${App.runPlanCardHTML()}
         <div class="card">
           <div class="cardio-week">
             ${stat("diese Woche", week.length ? fmtDur(sum(week, "duration")) : "0 min")}
@@ -146,6 +147,7 @@
   };
 
   App.bindCardio = function (root) {
+    App.bindRunPlan(root);
     $$("[data-add-cardio]", root).forEach((b) => b.onclick = () => App.openCardioSheet());
     $$("[data-cardio]", root).forEach((b) => b.onclick = () => App.openCardioSheet(store.get("runs", b.dataset.cardio)));
     $$("[data-cardio-all]", root).forEach((b) => b.onclick = () => { showAll = !showAll; App.render(true); });

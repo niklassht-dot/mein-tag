@@ -904,3 +904,21 @@ body.is-locked .tabbar { display: none; }
 .cardio-ico { width: 36px; height: 36px; border-radius: 10px; background: var(--fill); color: var(--muted); display: grid; place-items: center; flex: none; }
 .chip .i { margin-right: 6px; }
 button.more-link { background: none; border: 0; padding: 8px 0 0; }
+.plan-cta { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 12px; color: var(--text); }
+.plan-cta .row-title, .plan-cta .row-sub { display: block; white-space: normal; }
+.plan-preview { background: var(--fill); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+.plan-preview p { margin: 4px 0 0; color: var(--muted); }
+.plan-preview p b { color: var(--text); font-weight: 600; }
+.run-steps { list-style: none; border-top: 1px solid var(--line); }
+.run-steps li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.run-steps b { display: block; font-weight: 500; }
+.run-steps span { font-size: 14px; color: var(--muted); }
+.pace-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pace-grid span { display: block; font-size: 12px; color: var(--muted); }
+.pace-grid b { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.run-week { margin-top: 12px; }
+.run-week summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
+.run-week summary::-webkit-details-marker { display: none; }
+.run-week summary b { display: block; font-weight: 600; }
+.run-week[open] summary { padding-bottom: 8px; }
+@media (min-width: 700px) { .pace-grid { grid-template-columns: repeat(4, 1fr); } }
