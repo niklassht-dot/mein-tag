@@ -41,8 +41,7 @@ async function seedRoutineOnce() {
   });
 }
 
-/* Einmalig (nur Besitzer): To-do „Wiegen“ jeden Sonntag und Verknüpfung des Zunehm-Ziels
-   mit dem Gewichtsverlauf. Beides ist danach frei änder- und löschbar. */
+/* Einmalig (nur Besitzer): To-do „Wiegen“ jeden Sonntag, danach frei änder- und löschbar. */
 async function seedWeighingOnce() {
   const s = systemStore();
   if (await s.get("seeded-weighing-v1", { type: "json" })) return;
@@ -56,29 +55,37 @@ async function seedWeighingOnce() {
     items[id] = { id, title: "Wiegen auf nüchternen Magen", date: d.toISOString().slice(0, 10), completed: false, tagId: "", repeat: "weekly", weekdays: [7], monthDay: 0, doneDates: [], action: "weight", remind: "time", remindTime: "08:00", createdAt: now, updatedAt: now };
   });
 
-  const values = async (name) => Object.values((await readCollection(name)).doc.items || {});
-  const weights = (await values("bodyweight")).filter((b) => Number(b.weight) > 0).sort((a, b) => a.date.localeCompare(b.date));
-  const profile = (await values("settings")).find((x) => x.id === "profile") || {};
-  let linked = "";
+  await s.setJSON("seeded-weighing-v1", { at: now });
+}
+
+/* Einmalig (nur Besitzer): Ziel „6 kg zunehmen“ bis 01.04.2027. Das nächste Wiegen wird
+   das Ausgangsgewicht. Ein vorhandenes Zunehm- oder Gewichtsziel wird umgestellt, sonst neu angelegt. */
+async function seedGainGoalOnce() {
+  const s = systemStore();
+  if (await s.get("seeded-gain-goal-v1", { type: "json" })) return;
+  const now = new Date().toISOString();
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+  const { doc } = await readCollection("bodyweight");
+  const last = Object.values(doc.items || {}).map((b) => b.date).filter(Boolean).sort().pop() || "";
+  let startFrom = today;
+  if (last >= today) { // heute schon gewogen → erst das Wiegen danach zählt
+    const d = new Date(`${last}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + 1);
+    startFrom = d.toISOString().slice(0, 10);
+  }
   await mutateCollection("goals", (items) => {
-    const free = Object.values(items).filter((g) => !g.link || !g.link.type || g.link.type === "manual");
-    const goal = free.find((g) => /zunehm|zuzunehm|zugenommen/i.test(g.title || ""))
-      || free.find((g) => /gewicht|wiegen|masse|bulk/i.test(g.title || "") && !/heben|drück|kreuz|beug/i.test(g.title || ""));
-    if (!goal) return;
-    const created = String(goal.createdAt || "").slice(0, 10);
-    const before = weights.filter((w) => w.date <= created);
-    const manual = Number(goal.currentValue);
-    const start = Number((before[before.length - 1] || weights[0] || {}).weight) || Number(profile.bodyweight) || (manual >= 35 ? manual : 0);
-    items[goal.id] = { ...goal, unit: goal.unit || "kg", link: { type: "weight", start }, updatedAt: now };
-    linked = goal.id;
+    const all = Object.values(items);
+    const goal = all.find((g) => g.link && g.link.type === "weight") || all.find((g) => /zunehm|zugenommen/i.test(g.title || "") && (!g.link || g.link.type !== "exercise")) || { id: "gain-6kg", createdAt: now };
+    items[goal.id] = { ...goal, title: "6 kg zunehmen", targetValue: 6, currentValue: 0, unit: "kg", deadline: "2027-04-01", link: { type: "weight", startFrom }, updatedAt: now };
   });
-  await s.setJSON("seeded-weighing-v1", { at: now, linked });
+  await s.setJSON("seeded-gain-goal-v1", { at: now });
 }
 
 async function seedOnce() {
   if (!isOwner()) return; // Startdaten (Routine, Projekte) nur für den Besitzer
   await seedRoutineOnce();
   await seedWeighingOnce();
+  await seedGainGoalOnce();
   const s = systemStore();
   if (await s.get("seeded", { type: "json" })) return;
   const write = await s.setJSON("seeded", { at: new Date().toISOString() }, { onlyIfNew: true });

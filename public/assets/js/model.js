@@ -658,19 +658,24 @@
   /**
    * Gewichtsziel: aktuelles Gewicht aus dem Verlauf, Fortschritt vom Startgewicht zum Zielgewicht.
    * Zielwert unter 35 = „so viele Kilo zu- bzw. abnehmen“. Klappt in beide Richtungen.
+   * link.start = festes Startgewicht, link.startFrom = das erste Wiegen ab diesem Tag ist das Startgewicht.
    */
   function weightGoalInfo(goal, data) {
     const link = goal.link || {};
     const list = (data.bodyweight || []).filter((b) => Number(b.weight) > 0).sort((a, b) => a.date.localeCompare(b.date));
-    const start = Number(link.start) || (list.length ? Number(list[0].weight) : 0);
+    const fixed = Number(link.start) || 0;
+    const from = !fixed && link.startFrom ? list.filter((b) => b.date >= link.startFrom) : list;
+    const pending = !fixed && Boolean(link.startFrom) && !from.length; // wartet auf das erste Wiegen
+    const start = pending ? 0 : fixed || (from.length ? Number(from[0].weight) : 0);
     const current = list.length ? Number(list[list.length - 1].weight) : start;
     const value = Number(goal.targetValue) || 0;
     const down = /abnehm|abspeck|verlier|runter/i.test(goal.title || "");
-    const target = value > 0 && value < 35 && start ? start + (down ? -value : value) : value;
+    const relative = value > 0 && value < 35;
+    const target = relative && start ? start + (down ? -value : value) : value;
     const round = (n) => Math.round(n * 10) / 10;
     let progress = 0;
     if (start && target) progress = target === start ? (current === target ? 100 : 0) : ((current - start) / (target - start)) * 100;
-    return { start: round(start), current: round(current), target: round(target), progress: Math.round(Math.max(0, Math.min(100, progress))), date: list.length ? list[list.length - 1].date : "" };
+    return { pending, relative, value, down, startDate: !fixed && from.length ? from[0].date : "", start: round(start), current: round(current), target: round(target), progress: Math.round(Math.max(0, Math.min(100, progress))), date: list.length ? list[list.length - 1].date : "" };
   }
 
   function goalCurrent(goal, data) {

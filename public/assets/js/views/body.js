@@ -41,7 +41,8 @@
         await store.upsert("bodyweight", { id: d.date, date: d.date, weight: w });
         await App.weightLogged(d.date, todoId);
         const goal = store.all("goals").find((g) => g.link && g.link.type === "weight");
-        App.toast(goal ? `Gewicht gespeichert, Ziel bei ${M.goalProgress(goal, store.data()).progress} %` : "Gewicht gespeichert");
+        const info = goal && M.weightGoalInfo(goal, store.data());
+        App.toast(!info ? "Gewicht gespeichert" : info.startDate === d.date && goal.link.startFrom ? `Ausgangsgewicht ${kg(info.start)} kg gespeichert` : `Gewicht gespeichert, Ziel bei ${info.progress} %`);
         App.render(true);
       },
       onDelete: isNew ? null : () => store.remove("bodyweight", entry.id)
