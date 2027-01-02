@@ -253,8 +253,6 @@
           </div>
         </header>
 
-        ${App.sportYearHTML()}
-
         <div class="grid grid-3">
           <div class="card">
             <div class="card-kicker">Kraftfortschritt diese Woche</div>
@@ -273,6 +271,8 @@
             <div class="muted small">${esc(App.relDay(recent[0].date))} · ${(recent[0].exercises || []).length} Übungen</div>
           </a>` : `<div class="card"><div class="card-kicker">Letzte Einheit</div><div class="big-number">–</div><div class="muted small">Noch kein Training eingetragen</div></div>`}
         </div>
+
+        ${App.sportYearHTML()}
 
         ${!bw ? `
         <form class="card" data-bw style="margin-top:14px;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap">

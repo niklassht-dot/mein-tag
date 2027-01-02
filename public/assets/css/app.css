@@ -924,7 +924,7 @@ button.more-link { background: none; border: 0; padding: 8px 0 0; }
 @media (min-width: 700px) { .pace-grid { grid-template-columns: repeat(4, 1fr); } }
 
 /* Sportjahr */
-.sport-year { margin-bottom: 16px; --cardio: #8e8e93; }
+.sport-year { margin-top: 16px; --cardio: #8e8e93; }
 .sport-year .big-number small { margin-left: 4px; }
 .yr { margin-top: 12px; }
 .yr--full { display: none; }
