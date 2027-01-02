@@ -253,6 +253,8 @@
           </div>
         </header>
 
+        ${App.sportYearHTML()}
+
         <div class="grid grid-3">
           <div class="card">
             <div class="card-kicker">Kraftfortschritt diese Woche</div>
@@ -344,6 +346,7 @@
         </section>` : ""}`;
     },
     mount(root) {
+      App.bindSportYear(root);
       App.bindCardio(root);
       $("[data-start]", root).onclick = actions.session;
       $$("[data-rank-plan]", root).forEach((b) => b.onclick = () => { rankPlanId = b.dataset.rankPlan; App.render(true); });

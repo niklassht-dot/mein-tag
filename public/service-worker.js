@@ -2,12 +2,12 @@
    - App-Hülle offline verfügbar (Netzwerk zuerst, Cache als Rückfall)
    - Push-Benachrichtigungen anzeigen, Klick öffnet den passenden Bereich */
 
-const CACHE = "meintag-shell-v34";
+const CACHE = "meintag-shell-v35";
 const SHELL = [
   "/", "/index.html", "/assets/css/app.css", "/assets/fonts/archivo.woff2", "/manifest.webmanifest",
   "/assets/js/lead-schedule.js", "/assets/js/model.js", "/assets/js/core.js",
   "/assets/js/views/today.js", "/assets/js/views/journal.js", "/assets/js/views/calendar.js",
-  "/assets/js/views/todos.js", "/assets/js/run-plan.js", "/assets/js/views/cardio.js", "/assets/js/views/runplan.js", "/assets/js/views/training.js", "/assets/js/views/goals.js",
+  "/assets/js/views/todos.js", "/assets/js/run-plan.js", "/assets/js/views/cardio.js", "/assets/js/views/runplan.js", "/assets/js/views/year.js", "/assets/js/views/training.js", "/assets/js/views/goals.js",
   "/assets/js/views/body.js", "/assets/js/views/brainstorm.js",
   "/assets/img/icon-192.png"
 ];

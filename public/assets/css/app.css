@@ -922,3 +922,28 @@ button.more-link { background: none; border: 0; padding: 8px 0 0; }
 .run-week summary b { display: block; font-weight: 600; }
 .run-week[open] summary { padding-bottom: 8px; }
 @media (min-width: 700px) { .pace-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* Sportjahr */
+.sport-year { margin-bottom: 16px; --cardio: #8e8e93; }
+.sport-year .big-number small { margin-left: 4px; }
+.yr { margin-top: 12px; }
+.yr--full { display: none; }
+.yr-months, .yr-cells { display: grid; grid-template-columns: repeat(var(--w), minmax(0, 1fr)); column-gap: 2px; }
+.yr-months { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.yr-months span { white-space: nowrap; }
+.yr-cells { grid-auto-flow: column; grid-template-rows: repeat(7, auto); row-gap: 2px; }
+.yr-cells i { aspect-ratio: 1; border-radius: 2px; }
+.yr-cells i[data-d] { cursor: pointer; }
+.yr-cells .is-empty { background: var(--fill); }
+.yr-cells .is-future { box-shadow: inset 0 0 0 1px var(--fill); }
+.is-strength { background: var(--train); }
+.is-cardio { background: var(--cardio); }
+.is-both { background: linear-gradient(135deg, var(--train) 50%, var(--cardio) 50%); }
+.yr-cells .is-today { outline: 1.5px solid var(--text); outline-offset: 1px; }
+.yr-cells .is-picked { outline: 2px solid var(--muted); outline-offset: 1px; }
+.yr-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.yr-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.yr-key { width: 11px; height: 11px; border-radius: 2px; flex: none; }
+.yr-info { margin-top: 10px; font-size: 13px; color: var(--muted); min-height: 20px; }
+.yr-info b { color: var(--text); font-weight: 500; }
+@media (min-width: 700px) { .yr--half { display: none; } .yr--full { display: block; } .yr-cells i { border-radius: 3px; } }
